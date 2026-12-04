@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#2FE0B0</color>
+    <color name="accentDim">#1B8F72</color>
+    <color name="bg">#0A1526</color>
+    <color name="danger">#FF5C7A</color>
+    <color name="muted">#8FA3BF</color>
+    <color name="ok">#2FE0B0</color>
+    <color name="stroke">#26415F</color>
+    <color name="surface">#122238</color>
+    <color name="surfaceAlt">#0F1C2E</color>
+    <color name="text">#EAF2FF</color>
+    <color name="warn">#FFB86B</color>
+    <string name="app_name">PinSentry Bank</string>
+    <style name="AppTheme" parent="Theme.PinSentry"/>
+    <style name="ButtonGhost" parent="android:Widget.Material.Button">
+        <item name="android:background">@drawable/btn_ghost</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+    <style name="ButtonPrimary" parent="android:Widget.Material.Button">
+        <item name="android:background">@drawable/btn_primary</item>
+        <item name="android:textColor">#04131F</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+    <style name="InputText">
+        <item name="android:background">@drawable/input_bg</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textColorHint">@color/muted</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:singleLine">true</item>
+    </style>
+    <style name="Label">
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+    <style name="Theme.PinSentry" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <style name="Title">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="Value">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+</resources>

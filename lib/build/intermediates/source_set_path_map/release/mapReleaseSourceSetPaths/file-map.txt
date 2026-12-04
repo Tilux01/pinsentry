@@ -1,0 +1,7 @@
+com.pinsentry.sdk.lib-pngs-0 /home/tilux/Documents/pinsentry/lib/build/generated/res/pngs/release
+com.pinsentry.sdk.lib-resValues-1 /home/tilux/Documents/pinsentry/lib/build/generated/res/resValues/release
+com.pinsentry.sdk.lib-mergeReleaseResources-2 /home/tilux/Documents/pinsentry/lib/build/intermediates/incremental/release/mergeReleaseResources/merged.dir
+com.pinsentry.sdk.lib-mergeReleaseResources-3 /home/tilux/Documents/pinsentry/lib/build/intermediates/incremental/release/mergeReleaseResources/stripped.dir
+com.pinsentry.sdk.lib-release-4 /home/tilux/Documents/pinsentry/lib/build/intermediates/merged_res/release/mergeReleaseResources
+com.pinsentry.sdk.lib-main-5 /home/tilux/Documents/pinsentry/lib/src/main/res
+com.pinsentry.sdk.lib-release-6 /home/tilux/Documents/pinsentry/lib/src/release/res

@@ -1,0 +1,2 @@
+-keep class com.pinsentry.sdk.** { *; }
+-dontwarn com.pinsentry.sdk.**

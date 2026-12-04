@@ -1,0 +1,14 @@
+<dependencies>
+  <compile
+      roots=":@@:lib::release">
+    <dependency
+        name=":@@:lib::release"
+        simpleName="artifacts::lib"/>
+  </compile>
+  <package
+      roots=":@@:lib::release">
+    <dependency
+        name=":@@:lib::release"
+        simpleName="artifacts::lib"/>
+  </package>
+</dependencies>

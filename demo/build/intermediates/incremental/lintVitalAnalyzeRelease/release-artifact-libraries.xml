@@ -1,0 +1,16 @@
+<libraries>
+  <library
+      name=":@@:lib::release"
+      jars="/home/tilux/.gradle/caches/8.9/transforms/ede9303aa6b19fadca7603a31431561d/transformed/out/jars/classes.jar:/home/tilux/.gradle/caches/8.9/transforms/ede9303aa6b19fadca7603a31431561d/transformed/out/jars/libs/R.jar"
+      resolved="PinSentry:lib:unspecified"
+      partialResultsDir="/home/tilux/Documents/pinsentry/lib/build/intermediates/lint_vital_partial_results/release/lintVitalAnalyzeRelease/out"
+      folder="/home/tilux/.gradle/caches/8.9/transforms/ede9303aa6b19fadca7603a31431561d/transformed/out"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+</libraries>

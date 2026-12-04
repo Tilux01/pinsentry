@@ -1,0 +1,73 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.pinsentry.demo"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="24"
+9        android:targetSdkVersion="34" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:4:5-67
+11-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:4:22-64
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:5:5-79
+12-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:5:22-76
+13
+14    <application
+14-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:7:5-28:19
+15        android:name="com.pinsentry.demo.DemoApp"
+15-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:8:9-32
+16        android:allowBackup="false"
+16-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:9:9-36
+17        android:debuggable="true"
+18        android:extractNativeLibs="false"
+19        android:icon="@drawable/ic_shield"
+19-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:10:9-43
+20        android:label="@string/app_name"
+20-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:11:9-41
+21        android:supportsRtl="true"
+21-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:12:9-35
+22        android:theme="@style/AppTheme"
+22-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:14:9-40
+23        android:usesCleartextTraffic="false" >
+23-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:13:9-45
+24        <activity
+24-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:16:9-23:20
+25            android:name="com.pinsentry.demo.LoginActivity"
+25-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:17:13-42
+26            android:exported="true" >
+26-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:18:13-36
+27            <intent-filter>
+27-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:19:13-22:29
+28                <action android:name="android.intent.action.MAIN" />
+28-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:20:17-69
+28-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:20:25-66
+29
+30                <category android:name="android.intent.category.LAUNCHER" />
+30-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:21:17-77
+30-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:21:27-74
+31            </intent-filter>
+32        </activity>
+33        <activity
+33-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:25:9-80
+34            android:name="com.pinsentry.demo.DashboardActivity"
+34-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:25:19-52
+35            android:exported="false" />
+35-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:25:53-77
+36        <activity
+36-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:26:9-79
+37            android:name="com.pinsentry.demo.TransferActivity"
+37-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:26:19-51
+38            android:exported="false" />
+38-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:26:52-76
+39        <activity
+39-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:27:9-78
+40            android:name="com.pinsentry.demo.ConsoleActivity"
+40-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:27:19-50
+41            android:exported="false" />
+41-->/home/tilux/Documents/pinsentry/demo/src/main/AndroidManifest.xml:27:51-75
+42    </application>
+43
+44</manifest>

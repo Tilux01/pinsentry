@@ -1,0 +1,14 @@
+<dependencies>
+  <compile
+      roots=":@@:lib::release">
+    <dependency
+        name=":@@:lib::release"
+        simpleName="PinSentry:lib"/>
+  </compile>
+  <package
+      roots=":@@:lib::release">
+    <dependency
+        name=":@@:lib::release"
+        simpleName="PinSentry:lib"/>
+  </package>
+</dependencies>
