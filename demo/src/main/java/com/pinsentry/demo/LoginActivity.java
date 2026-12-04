@@ -25,6 +25,9 @@ public class LoginActivity extends Activity {
         etCustomer = findViewById(R.id.etCustomer);
         etPasscode = findViewById(R.id.etPasscode);
         tvSessionState = findViewById(R.id.tvSessionState);
+        if (getIntent() != null && getIntent().getBooleanExtra("bench", false)) {
+            Bench.run(this);
+        }
         Button btnSignIn = findViewById(R.id.btnSignIn);
         btnSignIn.setOnClickListener(new View.OnClickListener() {
             @Override

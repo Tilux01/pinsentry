@@ -1,0 +1,50 @@
+device Xiaomi 2603ARP14G / API 36
+cores 8 heap 256MB
+
+[1] pin store load (JSON parse, pinsentry.json)
+  n=200  mean=445us  p50=214us  p95=1445us  max=7238us
+
+[2] environment signal collection
+  n=300  mean=90582us  p50=89374us  p95=94167us  max=116548us
+
+[3] full refresh (collect + score + escalate)
+  n=300  mean=90238us  p50=89407us  p95=93927us  max=94612us
+
+[4] pin lookup for host
+  n=5000  mean=2us  p50=2us  p95=3us  max=50us
+
+[5] host wildcard match
+  n=5000  mean=2us  p50=2us  p95=2us  max=17us
+
+[6] event log record
+  n=5000  mean=3us  p50=3us  p95=3us  max=53us
+
+
+[7] single-signal detection matrix
+baseline 24 (Guarded) before any simulation
+flag          score  delta  level          latency_us  present
+emulator      54     +30    Elevated       89264       emulator+installer+devoptions+adb
+root          49     +25    Elevated       89302       root+installer+devoptions+adb
+debugger      44     +20    Guarded        89198       debugger+installer+devoptions+adb
+hook          59     +35    Elevated       89344       hook+installer+devoptions+adb
+signature     74     +50    Compromised    93783       signature+installer+devoptions+adb
+installer     24     0      Guarded        89390       installer+devoptions+adb
+devoptions    24     0      Guarded        89206       installer+devoptions+adb
+adb           24     0      Guarded        89207       installer+devoptions+adb
+proxy         39     +15    Guarded        89283       installer+devoptions+adb+proxy
+vpn           32     +8     Guarded        93332       installer+devoptions+adb+vpn
+lock          34     +10    Guarded        89313       installer+devoptions+adb+lock
+
+[8] cumulative escalation
+emulator excluded: it saturates the scale on its own and masks every other signal
+start state already carries installer, dev options and adb on this device (baseline 24)
+added       score  delta  level          chain
+proxy       39     -      Guarded        proxy
+vpn         47     +8     Elevated       proxy+vpn
+lock        57     +10    Elevated       proxy+vpn+lock
+debugger    77     +20    Compromised    proxy+vpn+lock+debugger
+root        100    +23    Compromised    proxy+vpn+lock+debugger+root
+hook        100    +0     Compromised    proxy+vpn+lock+debugger+root+hook
+signature   100    +0     Compromised    proxy+vpn+lock+debugger+root+hook+signature
+
+restored Guarded score 24

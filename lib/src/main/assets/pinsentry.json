@@ -1,6 +1,8 @@
 {
   "appId": "com.pinsentry.demo",
-  "expectedSignatures": ["ec7e2600e0d45a28995b93e44424676e3d9d59e2b084edbd40397eaf036af9bf"],
+  "expectedSignatures": [
+    "df57401c0878a69e60163adb48b717606867050fb6faac48fde4a17125bdb797"
+  ],
   "trustedInstallers": [
     "com.android.vending",
     "com.google.android.packageinstaller",
