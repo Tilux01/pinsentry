@@ -45,9 +45,12 @@ public class ConsoleActivity extends Activity {
         llEvents = findViewById(R.id.llEvents);
         tvAction = findViewById(R.id.tvAction);
 
-        bind(R.id.btnSimHostile);
-        bind(R.id.btnSimMitm);
-        bind(R.id.btnSimReset);
+        findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
 
         findViewById(R.id.btnSimHostile).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -80,10 +83,6 @@ public class ConsoleActivity extends Activity {
         });
 
         render(null);
-    }
-
-    private void bind(int id) {
-        findViewById(id);
     }
 
     private void runMitmTest() {
@@ -123,12 +122,44 @@ public class ConsoleActivity extends Activity {
 
         llSignals.removeAllViews();
         for (RiskSignal signal : report.getSignals()) {
-            TextView row = new TextView(this);
-            row.setTextSize(12f);
-            row.setPadding(0, dp(6), 0, dp(6));
-            row.setTextColor(signal.isPresent() ? getColor(R.color.danger) : getColor(R.color.muted));
-            String mark = signal.isPresent() ? "+" + signal.getWeight() + "  " : "clear  ";
-            row.setText(mark + signal.getLabel() + "\n" + signal.getDetail());
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setPadding(0, dp(8), 0, dp(8));
+
+            View dot = new View(this);
+            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dp(7), dp(7));
+            dotLp.topMargin = dp(6);
+            dotLp.rightMargin = dp(10);
+            dot.setLayoutParams(dotLp);
+            dot.setBackgroundResource(signal.isPresent() ? R.drawable.dot_danger : R.drawable.dot_mint);
+            row.addView(dot);
+
+            LinearLayout column = new LinearLayout(this);
+            column.setOrientation(LinearLayout.VERTICAL);
+            column.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView label = new TextView(this);
+            label.setText(signal.getLabel());
+            label.setTextSize(13f);
+            label.setTextColor(getColor(R.color.text));
+            column.addView(label);
+
+            TextView detail = new TextView(this);
+            detail.setText(signal.getDetail());
+            detail.setTextSize(11f);
+            detail.setTextColor(getColor(R.color.muted));
+            detail.setPadding(0, dp(3), 0, 0);
+            column.addView(detail);
+
+            row.addView(column);
+
+            TextView weight = new TextView(this);
+            weight.setText(signal.isPresent() ? "+" + signal.getWeight() : "clear");
+            weight.setTextSize(11f);
+            weight.setPadding(dp(10), dp(1), 0, 0);
+            weight.setTextColor(signal.isPresent() ? getColor(R.color.danger) : getColor(R.color.accent));
+            row.addView(weight);
+
             llSignals.addView(row);
         }
 
@@ -147,7 +178,8 @@ public class ConsoleActivity extends Activity {
             SecurityEvent event = events.get(i);
             TextView row = new TextView(this);
             row.setTextSize(11f);
-            row.setPadding(0, dp(5), 0, dp(5));
+            row.setPadding(0, dp(6), 0, dp(6));
+            row.setTypeface(android.graphics.Typeface.MONOSPACE);
             row.setTextColor(getColor(R.color.text));
             row.setText(clock.format(new Date(event.getTimestamp())) + "  " + event.getCategory() + "  " + event.getOutcome() + "\n" + event.getDetail());
             llEvents.addView(row);

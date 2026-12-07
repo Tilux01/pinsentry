@@ -5,56 +5,100 @@
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:colorAccent">@color/accent</item>
-        <item name="android:textColor">@color/text</item>
-        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 
-    <style name="Label">
-        <item name="android:textColor">@color/muted</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:letterSpacing">0.08</item>
-    </style>
+    <style name="AppTheme" parent="Theme.PinSentry" />
 
-    <style name="Value">
-        <item name="android:textColor">@color/text</item>
-        <item name="android:textSize">16sp</item>
+    <style name="Eyebrow">
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">@color/label</item>
+        <item name="android:letterSpacing">0.18</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textAllCaps">true</item>
     </style>
 
     <style name="Title">
+        <item name="android:textSize">26sp</item>
         <item name="android:textColor">@color/text</item>
-        <item name="android:textSize">24sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
-    <style name="ButtonPrimary" parent="android:Widget.Material.Button">
-        <item name="android:background">@drawable/btn_primary</item>
-        <item name="android:textColor">#04131F</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textStyle">bold</item>
+    <style name="SectionTitle">
         <item name="android:textSize">15sp</item>
-        <item name="android:minHeight">52dp</item>
-        <item name="android:stateListAnimator">@null</item>
-    </style>
-
-    <style name="ButtonGhost" parent="android:Widget.Material.Button">
-        <item name="android:background">@drawable/btn_ghost</item>
         <item name="android:textColor">@color/text</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textSize">15sp</item>
-        <item name="android:minHeight">52dp</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
-    <style name="InputText">
+    <style name="Label">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/label</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="Body">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <style name="Mono">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/label</item>
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <style name="Field">
         <item name="android:background">@drawable/input_bg</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textColorHint">@color/label</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
         <item name="android:paddingTop">14dp</item>
         <item name="android:paddingBottom">14dp</item>
-        <item name="android:textColor">@color/text</item>
-        <item name="android:textColorHint">@color/muted</item>
-        <item name="android:textSize">15sp</item>
         <item name="android:singleLine">true</item>
     </style>
-    <style name="AppTheme" parent="Theme.PinSentry" />
+
+    <style name="ButtonPrimary">
+        <item name="android:background">@drawable/btn_primary</item>
+        <item name="android:textColor">@color/onAccent</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="ButtonGhost">
+        <item name="android:background">@drawable/btn_ghost</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="ButtonChip">
+        <item name="android:background">@drawable/btn_ghost</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
 </resources>
