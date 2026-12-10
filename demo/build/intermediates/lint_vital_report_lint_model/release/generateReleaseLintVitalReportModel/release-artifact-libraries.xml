@@ -1,5 +1,0 @@
-<libraries>
-  <library
-      name=":@@:lib::release"
-      project=":lib"/>
-</libraries>

@@ -1,13 +1,13 @@
 # PinSentry
 
-Context-aware certificate pinning and tamper detection for Android financial apps. The library scores the runtime environment, maps that score to a network policy, and applies SPKI pinning to every outbound HTTPS request the host app makes through it.
+Context-aware certificate pinning and tamper detection for Android financial apps. The Kotlin SDK scores the runtime environment, maps that score to a network and operations policy, and enforces SPKI pinning on outbound HTTPS requests routed through it.
 
 The project contains two modules:
 
 | Module | Type | Purpose |
 | --- | --- | --- |
-| `lib` | Android library (`com.pinsentry.sdk`) | The SDK. Produces `lib-debug.aar`. |
-| `demo` | Android app (`com.pinsentry.demo`) | Banking demo, console, attack simulation panel, evidence capture. |
+| `lib` | Kotlin Android library (`com.pinsentry.sdk`) | The SDK. Produces `lib-release.aar`. |
+| `demo` | Android app (`com.pinsentry.demo`) | Banking demo (Login, Signup, Dashboard, Transfer, Security Console) backed by Firebase Auth & Cloud Firestore. |
 
 ## Build
 
@@ -23,61 +23,67 @@ lib/build/outputs/aar/lib-release.aar
 demo/build/outputs/apk/debug/demo-debug.apk
 ```
 
+Unit tests:
+
+```
+~/Android/gradle-8.9/bin/gradle :lib:testDebugUnitTest
+```
+
 ## Integration
 
 ### 1. Initialise once, in `Application.onCreate`
 
-```java
-PinSentryConfig config = new PinSentryConfig()
-        .assetName("pinsentry.json")
-        .logCapacity(300)
-        .verbose(true);
+```kotlin
+val config = PinSentryConfig()
+    .assetName("pinsentry.json")
+    .logCapacity(300)
+    .verbose(true)
 
-PinSentry.init(this, config);
+PinSentry.init(this, config)
 ```
 
-`PinSentry.init(Context)` uses the defaults: asset `pinsentry.json`, log capacity 200, verbose off.
+`PinSentry.init(Context)` uses the defaults: asset `pinsentry.json`, log capacity `250`, verbose `true`.
 
-### 2. Gate sensitive actions on the current policy
+### 2. Gate actions on the current policy
 
-```java
-RiskReport report = PinSentry.get().refresh();
-SecurityPolicy policy = report.getLevel() == null ? null : PinSentry.get().policy();
+```kotlin
+val report = PinSentry.get().refresh()
+val policy = PinSentry.get().policy()
 
-if (!policy.isSensitiveOpsAllowed()) {
-    // offer step-up auth, read-only mode or a hard block
+if (!policy.isNetworkAllowed) {
+    // hard block on Compromised devices
 }
-if (policy.isStepUpRequired()) {
-    // require re-authentication before transfer
+if (!policy.isSensitiveOpsAllowed) {
+    // allow balance viewing (Elevated), but block money transfers
 }
 ```
 
-`isNetworkAllowed()`, `isBackupPinsAllowed()` and `getPinningMode()` are also exposed so the host app can render its own reasoning.
+`isBackupPinsAllowed` and `pinningMode` are also exposed so the host app can render its own reasoning.
 
 ### 3. Route traffic through the pinning network layer
 
-```java
-NetworkResult result = PinSentry.get().network()
-        .get("https://api.example.com/v1/accounts", headers);
+```kotlin
+val result = PinSentry.get().network()
+    .get("https://api.example.com/v1/accounts", headers)
 
-NetworkResult transfer = PinSentry.get().network()
-        .post("https://api.example.com/v1/transfer", json, "application/json", headers);
+val transfer = PinSentry.get().network()
+    .post("https://api.example.com/v1/transfer", json, "application/json", headers)
 
-if (result.isPinFailure()) { /* chain did not match pin: treat as MITM */ }
-if (result.isBlocked())    { /* policy refused the request before it left the app */ }
+if (result.isPinFailure) { /* chain did not match pin: treat as MITM */ }
+if (result.isBlocked)    { /* policy refused the request before it left the app */ }
 ```
 
 ### 4. Or wire pinning straight into any OkHttp or HttpsURLConnection client
 
-```java
-SSLSocketFactory factory = PinnedTls.factoryFor(host, pin, PinningMode.NORMAL, true, log);
+```kotlin
+val factory = PinnedTls.factoryFor(host, pin, PinningMode.ENFORCE, true, log)
 ```
 
-`PinnedTls.flush()` clears the per connection socket factory cache.
+`PinnedTls.flush()` clears the per-connection socket factory cache.
 
 ## Pin configuration
 
-`lib/src/main/assets/pinsentry.json` is merged into the host APK. Replace it with the production baseline:
+`lib/src/main/assets/pinsentry.json` is merged into the host APK. Replace it with your production baseline:
 
 ```json
 {
@@ -88,8 +94,8 @@ SSLSocketFactory factory = PinnedTls.factoryFor(host, pin, PinningMode.NORMAL, t
     {
       "host": "api.example.com",
       "includeSubdomains": true,
-      "primary": ["<base64 sha256 SPKI>"],
-      "backup": ["<base64 sha256 SPKI>"]
+      "primary": ["<sha256 hex or base64 SPKI>"],
+      "backup": ["<sha256 hex or base64 SPKI>"]
     }
   ]
 }
@@ -98,8 +104,8 @@ SSLSocketFactory factory = PinnedTls.factoryFor(host, pin, PinningMode.NORMAL, t
 Rules applied by the store:
 
 - Host match is exact, or suffix match when `includeSubdomains` is true.
-- `primary` must contain at least one hash. `backup` is only consulted when the active policy allows backup pins (Trusted and Guarded only).
-- `expectedSignatures` is compared against the running APK signature. A mismatch raises the score by 50 on its own, which is enough to reach Compromised.
+- `primary` must contain at least one hash (hex SHA-256 or Base64 SHA-256, with optional `sha256/` prefix). `backup` is only consulted when the active policy allows backup pins (`Trusted` and `Guarded` only).
+- `expectedSignatures` is compared against the running APK signature. A mismatch raises the score by 50 on its own.
 - `trustedInstallers` is checked against `getInstallSourceInfo`. Sideload installs add 10.
 
 ## Risk signals
@@ -107,15 +113,15 @@ Rules applied by the store:
 | Flag | Weight | Meaning |
 | --- | --- | --- |
 | `signature` | 50 | APK signing certificate differs from the baseline |
-| `hook` | 35 | Frida, Xposed or Substrate artefacts present |
+| `hook` | 35 | Frida, Xposed, Substrate, or Magisk artefacts present |
 | `emulator` | 30 | Emulator or virtual device fingerprints |
-| `root` | 25 | su binary, test-keys build or writable system paths |
+| `root` | 25 | `su` binary or `test-keys` build |
+| `proxy` | 25 | Global HTTP proxy configured |
 | `debugger` | 20 | Debugger attached to the process |
-| `proxy` | 15 | Global HTTP proxy configured |
+| `vpn` | 20 | VPN transport active |
 | `installer` | 10 | Installed by an untrusted source |
 | `lock` | 10 | No secure lock screen set |
 | `devoptions` | 8 | Developer options enabled |
-| `vpn` | 8 | VPN transport active |
 | `adb` | 6 | ADB debugging enabled |
 
 Levels: `TRUSTED` below 20, `GUARDED` from 20, `ELEVATED` from 45, `COMPROMISED` from 70.
@@ -124,77 +130,21 @@ Policy per level:
 
 | Level | Pinning | Backup pins | Network | Sensitive ops | Step-up |
 | --- | --- | --- | --- | --- | --- |
-| Trusted | Strict | Allowed | Allowed | Allowed | No |
-| Guarded | Strict | Allowed | Allowed | Allowed | No |
-| Elevated | Strict | Denied | Allowed | Denied | Yes |
-| Compromised | Strict | Denied | Denied | Denied | Yes |
+| Trusted | Enforce | Allowed | Allowed | Allowed | No |
+| Guarded | Enforce | Allowed | Allowed | Allowed | No |
+| Elevated | Enforce | Denied | Allowed | Denied | Yes |
+| Compromised | Enforce | Denied | Denied | Denied | Yes |
 
-## Public API
+## Firebase setup (Demo App)
 
-`PinSentry`
+The demo app includes placeholder config at `demo/google-services.json`, `firebase.json`, and `firestore.rules`. Before running live Firebase Auth & Firestore in production/demo:
 
-```
-init(Context, PinSentryConfig) / init(Context) / get() / isInitialised()
-config() / pins() / events() / policy() / currentPolicy() / network()
-report() / refresh() / pinFor(host)
-simulate(flag) / clearSimulations() / simulations()
-clearOverrides() / log(category, outcome, detail) / eventsSnapshot()
-```
-
-`PinStore`
-
-```
-load(Context, assetName) / empty() / all() / forHost(host)
-pinOverride(host, hashes) / clearOverrides() / hasOverrides()
-expectedSignatures() / isTrustedInstaller(installer)
-```
-
-`RiskReport`
-
-```
-getScore() / getLevel() / getSignals() / getComputedAt() / summary()
-```
-
-`SecurityPolicy`
-
-```
-forLevel(level) / getLevel() / getPinningMode() / isBackupPinsAllowed()
-isNetworkAllowed() / isSensitiveOpsAllowed() / isStepUpRequired() / describe()
-```
-
-`NetworkResult`
-
-```
-ok(status, body) / error(msg) / pinRejected(msg) / blocked(msg)
-isSuccess() / getStatus() / getBody() / getError() / isPinFailure() / isBlocked()
-```
-
-`EventLog`
-
-```
-addListener(listener) / removeListener(listener)
-record(category, outcome, detail) / snapshot() / clear()
-```
-
-`SecureNetwork`
-
-```
-get(url, headers) / post(url, body, contentType, headers)
-```
-
-`PinnedTls`
-
-```
-factoryFor(host, pin, mode, allowBackup, log) / flush()
-```
+1. Replace `demo/google-services.json` with your Firebase Android app config (`com.pinsentry.demo`).
+2. Enable **Email/Password** authentication in Firebase Auth and deploy `firestore.rules`.
 
 ## Demo app
 
-- Login, dashboard and transfer screens. The transfer screen is blocked or gated by the live policy.
-- Console screen with the signal breakdown, score, event log and `pinsentry.json` baseline.
-- Attack simulation panel toggles every signal so the level transition can be demonstrated live.
-- `--ez bench true` on the launcher activity runs the micro-benchmark suite and writes `pinsentry_bench.txt` to the app external files directory.
-
-## Scope
-
-PinSentry hardens the client. It does not replace server side controls, TLS 1.3 enforcement, or attestation. Checks are heuristic: they raise cost, they do not make a determined attacker impossible. See `.Tilux/THREAT_MODEL.md` for the assumptions.
+- **Login & Signup**: Email/password authentication via Firebase Auth, gated on device integrity (`Network` allowed).
+- **Dashboard**: Displays balance and transaction history synced from Cloud Firestore (`users/{uid}` and `users/{uid}/transactions`), remaining readable in `Elevated` read-only mode.
+- **Send Money**: Blocks transfers on `Elevated` or `Compromised` devices; when permitted, verifies `api.github.com` over pinned TLS before recording the transfer in Firestore.
+- **Security Console**: Shows all 11 probes (tap any probe to toggle simulation), pinned hosts, live event log, `Hostile` / `Reset` / `MITM Test` actions.

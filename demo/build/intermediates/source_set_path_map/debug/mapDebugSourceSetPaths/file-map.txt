@@ -1,8 +1,0 @@
-com.pinsentry.demo-pngs-0 /home/tilux/Documents/pinsentry/demo/build/generated/res/pngs/debug
-com.pinsentry.demo-resValues-1 /home/tilux/Documents/pinsentry/demo/build/generated/res/resValues/debug
-com.pinsentry.demo-packageDebugResources-2 /home/tilux/Documents/pinsentry/demo/build/intermediates/incremental/debug/packageDebugResources/merged.dir
-com.pinsentry.demo-packageDebugResources-3 /home/tilux/Documents/pinsentry/demo/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
-com.pinsentry.demo-debug-4 /home/tilux/Documents/pinsentry/demo/build/intermediates/merged_res/debug/mergeDebugResources
-com.pinsentry.demo-debug-5 /home/tilux/Documents/pinsentry/demo/src/debug/res
-com.pinsentry.demo-main-6 /home/tilux/Documents/pinsentry/demo/src/main/res
-com.pinsentry.demo-debug-7 /home/tilux/Documents/pinsentry/lib/build/intermediates/packaged_res/debug/packageDebugResources

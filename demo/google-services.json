@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "7251646796",
+    "project_id": "pinsentry-bank-261210",
+    "storage_bucket": "pinsentry-bank-261210.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:7251646796:android:01f1e5cfd8db79bb7657e9",
+        "android_client_info": {
+          "package_name": "com.pinsentry.demo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-SFkniAtPp3cjb6Aj1lvyNhN4qyX9nrw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

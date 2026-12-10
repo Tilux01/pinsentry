@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Locale;
 
 final class DemoLedger {
+    static final long OPENING_BALANCE_KOBO = 148260000L;
+
     static final class Txn {
         final String to;
         final long amountKobo;
@@ -21,21 +23,52 @@ final class DemoLedger {
         }
     }
 
-    private static long balanceKobo = 148260000L;
+    private static String fullName = "";
+    private static String customerNumber = "4471 0093 2048";
+    private static long balanceKobo = OPENING_BALANCE_KOBO;
     private static final List<Txn> txns = new ArrayList<>();
 
     private DemoLedger() {
     }
 
-    static long balance() {
+    static synchronized void applyProfile(String name, String customer, long balance, List<Txn> loadedTxns) {
+        if (name != null && !name.isEmpty()) {
+            fullName = name;
+        }
+        if (customer != null && !customer.isEmpty()) {
+            customerNumber = format(customer.replaceAll("[^0-9]", ""));
+        }
+        balanceKobo = balance;
+        txns.clear();
+        if (loadedTxns != null) {
+            txns.addAll(loadedTxns);
+        }
+    }
+
+    static synchronized void resetSession() {
+        fullName = "";
+        customerNumber = "4471 0093 2048";
+        balanceKobo = OPENING_BALANCE_KOBO;
+        txns.clear();
+    }
+
+    static synchronized String fullName() {
+        return fullName;
+    }
+
+    static synchronized String customerNumber() {
+        return customerNumber;
+    }
+
+    static synchronized long balance() {
         return balanceKobo;
     }
 
-    static List<Txn> recent() {
+    static synchronized List<Txn> recent() {
         return new ArrayList<>(txns);
     }
 
-    static boolean debit(long kobo, String to) {
+    static synchronized boolean debit(long kobo, String to) {
         if (kobo <= 0 || kobo > balanceKobo) {
             return false;
         }

@@ -1,0 +1,162 @@
+rules_version = '2';
+
+// =============================================================================
+// Assumed Data Model
+// =============================================================================
+//
+// This security rules file enforces the PinSentry banking demo schema:
+//
+// Collection: users
+// Document ID: {userId} (must match request.auth.uid)
+// Fields:
+//   - uid: string (required, immutable, == userId)
+//   - fullName: string (required, 1..80 chars)
+//   - email: string (required, immutable, 1..120 chars)
+//   - customerNumber: string (required, immutable, matches ^[0-9]{10,12}$)
+//   - balanceKobo: int (required, 0..1000000000)
+//   - createdAt: timestamp or int > 0 (required, immutable)
+//
+// Subcollection: users/{userId}/transactions
+// Document ID: {txnId}
+// Fields (append-only):
+//   - to: string (required, 1..80 chars)
+//   - account: string (required, matches ^[0-9]{10}$)
+//   - amountKobo: int (required, > 0)
+//   - narration: string (required, 0..60 chars)
+//   - outgoing: bool (required)
+//   - reference: string (required, 1..40 chars)
+//   - channelHost: string (required, 1..100 chars)
+//   - createdAt: timestamp or int > 0 (required)
+//
+// =============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper Functions
+    // =========================================================================
+
+    // Check if the caller is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the caller owns the document path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify uid in the incoming document matches the authenticated caller
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Enforce strict schema with no extraneous fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Ensure specified immutable fields did not change on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string type and length bounds
+    function validStringLength(value, minLen, maxLen) {
+      return value is string &&
+        value.size() >= minLen &&
+        value.size() <= maxLen;
+    }
+
+    // Validate createdAt is a Firestore timestamp or positive integer epoch
+    function isValidCreatedAt(value) {
+      return value is timestamp || (value is int && value > 0);
+    }
+
+    // =========================================================================
+    // Domain Validators
+    // =========================================================================
+
+    function isValidUser(data, userId) {
+      return hasRequiredFields(['uid', 'fullName', 'email', 'customerNumber', 'balanceKobo', 'createdAt']) &&
+        hasOnlyAllowedFields(['uid', 'fullName', 'email', 'customerNumber', 'balanceKobo', 'createdAt']) &&
+        data.uid is string &&
+        data.uid == userId &&
+        validStringLength(data.fullName, 1, 80) &&
+        validStringLength(data.email, 1, 120) &&
+        data.customerNumber is string &&
+        data.customerNumber.matches('^[0-9]{10,12}$') &&
+        data.balanceKobo is int &&
+        data.balanceKobo >= 0 &&
+        data.balanceKobo <= 1000000000 &&
+        isValidCreatedAt(data.createdAt);
+    }
+
+    function isValidTransaction(data) {
+      return hasRequiredFields(['to', 'account', 'amountKobo', 'narration', 'outgoing', 'reference', 'channelHost', 'createdAt']) &&
+        hasOnlyAllowedFields(['to', 'account', 'amountKobo', 'narration', 'outgoing', 'reference', 'channelHost', 'createdAt']) &&
+        validStringLength(data.to, 1, 80) &&
+        data.account is string &&
+        data.account.matches('^[0-9]{10}$') &&
+        data.amountKobo is int &&
+        data.amountKobo > 0 &&
+        validStringLength(data.narration, 0, 60) &&
+        data.outgoing is bool &&
+        validStringLength(data.reference, 1, 40) &&
+        validStringLength(data.channelHost, 1, 100) &&
+        isValidCreatedAt(data.createdAt);
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+
+    match /users/{userId} {
+      // Owner-only single-document reads; prevent listing all user profiles
+      allow get: if isOwner(userId);
+      allow list: if false;
+
+      // Owner-only profile creation with strict schema and bounds validation
+      allow create: if isOwner(userId) &&
+        uidUnchanged() &&
+        isValidUser(request.resource.data, userId);
+
+      // Owner-only profile updates restricted to fullName and balanceKobo;
+      // uid, email, customerNumber, and createdAt remain immutable
+      allow update: if isOwner(userId) &&
+        uidNotModified() &&
+        isValidUser(request.resource.data, userId) &&
+        areImmutableFieldsUnchanged(['uid', 'email', 'customerNumber', 'createdAt']) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName', 'balanceKobo']);
+
+      // Disallow client-side deletion of user profiles
+      allow delete: if false;
+
+      // Append-only per-user transaction ledger
+      match /transactions/{txnId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidTransaction(request.resource.data);
+        allow update, delete: if false;
+      }
+    }
+
+    // Default deny catch-all for any unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
