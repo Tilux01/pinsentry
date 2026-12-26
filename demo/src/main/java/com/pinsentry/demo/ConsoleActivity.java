@@ -1,7 +1,9 @@
 package com.pinsentry.demo;
 
-import android.app.Activity;
+import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -10,47 +12,91 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
+
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.pinsentry.sdk.NetworkResult;
-import com.pinsentry.sdk.Pin;
 import com.pinsentry.sdk.PinSentry;
-import com.pinsentry.sdk.RiskLevel;
 import com.pinsentry.sdk.RiskReport;
 import com.pinsentry.sdk.RiskSignal;
-import com.pinsentry.sdk.SecurityEvent;
 import com.pinsentry.sdk.SecurityPolicy;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
-public class ConsoleActivity extends Activity {
+public class ConsoleActivity extends AppCompatActivity {
     private static final String TARGET_HOST = "api.github.com";
 
-    private TextView tvScore;
-    private TextView tvSummary;
-    private LinearLayout llSignals;
-    private TextView tvPins;
-    private LinearLayout llEvents;
-    private TextView tvAction;
-    private View dotConsoleStatus;
-    private TextView tvSignalCount;
-    private final SimpleDateFormat clock = new SimpleDateFormat("HH:mm:ss", Locale.US);
+    private View testBanner;
+    private View cardScore;
+    private CircularProgressIndicator scoreRing;
+    private TextView tvScoreNumber;
+    private TextView tvVerdict;
+    private TextView tvScoreDesc;
+
+    private View containerNormal;
+    private TextView tvFindingsHeading;
+    private LinearLayout llProblemRows;
+    private View dividerBeforePassed;
+    private TextView tvPassedCount;
+    private ImageView ivPassedChevron;
+    private LinearLayout llPassedRows;
+
+    private View containerHackedTest;
+    private LinearLayout llSimRows;
+    private TextView tvRealFindingsNote;
+
+    private View containerFakeServer;
+    private View fakeResultCircle;
+    private ImageView ivFakeResultIcon;
+    private TextView tvFakeResultTitle;
+    private TextView tvFakeResultSub;
+    private TextView tvFakeStep2Sub;
+    private TextView tvFakeStep3Circle;
+    private TextView tvFakeStep3Title;
+    private TextView tvFakeStep3Sub;
+
+    private boolean passedExpanded = false;
+    private boolean showingFakeServerResult = false;
+    private boolean runningFakeServerTest = false;
+    private NetworkResult lastFakeServerResult = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_console);
-        tvScore = (TextView) findViewById(R.id.tvScore);
-        tvSummary = (TextView) findViewById(R.id.tvSummary);
-        llSignals = (LinearLayout) findViewById(R.id.llSignals);
-        tvPins = (TextView) findViewById(R.id.tvPins);
-        llEvents = (LinearLayout) findViewById(R.id.llEvents);
-        tvAction = (TextView) findViewById(R.id.tvAction);
-        dotConsoleStatus = findViewById(R.id.dotConsoleStatus);
-        tvSignalCount = (TextView) findViewById(R.id.tvSignalCount);
+
+        testBanner = findViewById(R.id.testBanner);
+        cardScore = findViewById(R.id.cardScore);
+        scoreRing = findViewById(R.id.scoreRing);
+        tvScoreNumber = findViewById(R.id.tvScoreNumber);
+        tvVerdict = findViewById(R.id.tvVerdict);
+        tvScoreDesc = findViewById(R.id.tvScoreDesc);
+
+        containerNormal = findViewById(R.id.containerNormal);
+        tvFindingsHeading = findViewById(R.id.tvFindingsHeading);
+        llProblemRows = findViewById(R.id.llProblemRows);
+        dividerBeforePassed = findViewById(R.id.dividerBeforePassed);
+        tvPassedCount = findViewById(R.id.tvPassedCount);
+        ivPassedChevron = findViewById(R.id.ivPassedChevron);
+        llPassedRows = findViewById(R.id.llPassedRows);
+
+        containerHackedTest = findViewById(R.id.containerHackedTest);
+        llSimRows = findViewById(R.id.llSimRows);
+        tvRealFindingsNote = findViewById(R.id.tvRealFindingsNote);
+
+        containerFakeServer = findViewById(R.id.containerFakeServer);
+        fakeResultCircle = findViewById(R.id.fakeResultCircle);
+        ivFakeResultIcon = findViewById(R.id.ivFakeResultIcon);
+        tvFakeResultTitle = findViewById(R.id.tvFakeResultTitle);
+        tvFakeResultSub = findViewById(R.id.tvFakeResultSub);
+        tvFakeStep2Sub = findViewById(R.id.tvFakeStep2Sub);
+        tvFakeStep3Circle = findViewById(R.id.tvFakeStep3Circle);
+        tvFakeStep3Title = findViewById(R.id.tvFakeStep3Title);
+        tvFakeStep3Sub = findViewById(R.id.tvFakeStep3Sub);
 
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -62,8 +108,18 @@ public class ConsoleActivity extends Activity {
         findViewById(R.id.btnRescan).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                render("Device signals rescanned.");
-                Toast.makeText(ConsoleActivity.this, "Context rescanned", Toast.LENGTH_SHORT).show();
+                showingFakeServerResult = false;
+                render();
+                Toast.makeText(ConsoleActivity.this, R.string.home_rescan_done, Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        findViewById(R.id.rowPassedHeader).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                passedExpanded = !passedExpanded;
+                llPassedRows.setVisibility(passedExpanded ? View.VISIBLE : View.GONE);
+                ivPassedChevron.setRotation(passedExpanded ? 90f : 0f);
             }
         });
 
@@ -71,42 +127,71 @@ public class ConsoleActivity extends Activity {
             @Override
             public void onClick(View v) {
                 PinSentry sdk = PinSentry.get();
-                sdk.simulate("root");
                 sdk.simulate("hook");
+                sdk.simulate("root");
                 sdk.simulate("debugger");
                 sdk.log("CONTEXT", "HOSTILE_SIMULATED", "root, hook and debugger signals forced on for policy demonstration");
-                render("Hostile context active — transfers fail closed.");
+                showingFakeServerResult = false;
+                render();
             }
         });
 
-        findViewById(R.id.btnSimMitm).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.btnSimFakeServer).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 runMitmTest();
             }
         });
 
-        findViewById(R.id.btnSimReset).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.btnEndTest).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 PinSentry sdk = PinSentry.get();
                 sdk.clearSimulations();
                 sdk.pins().clearOverrides();
                 sdk.log("CONTEXT", "CONTEXT_RESET", "simulated signals and pin overrides cleared");
-                render("Device context reset to live readings.");
+                showingFakeServerResult = false;
+                render();
             }
         });
 
-        DockHelper.bind(this, DockHelper.TAB_CONSOLE, true);
-        render(null);
+        findViewById(R.id.btnFakeDone).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showingFakeServerResult = false;
+                lastFakeServerResult = null;
+                render();
+            }
+        });
+
+        findViewById(R.id.btnTechDetails).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(ConsoleActivity.this, TechnicalDetailsActivity.class));
+            }
+        });
+
+        SentryUi.bindBottomNav(this, R.id.nav_safety);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        render();
     }
 
     private void runMitmTest() {
+        if (runningFakeServerTest) {
+            return;
+        }
+        runningFakeServerTest = true;
+        Toast.makeText(this, R.string.safety_fake_checking, Toast.LENGTH_SHORT).show();
+
         final PinSentry sdk = PinSentry.get();
         sdk.pins().pinOverride(TARGET_HOST, new ArrayList<String>(Arrays.asList(
                 "0000000000000000000000000000000000000000000000000000000000000000")));
         sdk.log("PIN", "ROGUE_PIN_INJECTED", "attacker style pin substituted for " + TARGET_HOST);
-        tvAction.setText("Rogue pin injected — requesting " + TARGET_HOST + "...");
+
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -115,149 +200,288 @@ public class ConsoleActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        if (!result.isSuccess()) {
-                            render("MITM blocked — channel rejected substituted certificate.");
-                        } else {
-                            render("Unexpected success — request should have been rejected.");
-                        }
+                        runningFakeServerTest = false;
+                        lastFakeServerResult = result;
+                        showingFakeServerResult = true;
+                        render();
                     }
                 });
             }
         }).start();
     }
 
-    private void render(String actionNote) {
+    private void render() {
         PinSentry sdk = PinSentry.get();
         RiskReport report = sdk.refresh();
         SecurityPolicy policy = sdk.policy();
-        tvScore.setText(report.getScore() + "/100");
-        tvSummary.setText(report.getLevel().display() + "  ·  " + policy.getPinningMode().display() + "  ·  " + (policy.isSensitiveOpsAllowed() ? "Permitted" : "Blocked"));
-        if (actionNote != null) {
-            tvAction.setText(actionNote);
+        SentryUi.PhoneState state = SentryUi.stateFor(policy);
+
+        if (showingFakeServerResult && lastFakeServerResult != null) {
+            SentryUi.bindTestBanner(testBanner, sdk, getString(R.string.safety_banner_fake));
+            cardScore.setVisibility(View.GONE);
+            containerNormal.setVisibility(View.GONE);
+            containerHackedTest.setVisibility(View.GONE);
+            containerFakeServer.setVisibility(View.VISIBLE);
+            renderFakeServerResult(lastFakeServerResult);
+            return;
         }
 
-        if (!policy.isSensitiveOpsAllowed() || report.getLevel() == RiskLevel.COMPROMISED) {
-            dotConsoleStatus.setBackgroundResource(R.drawable.dot_danger);
-        } else if (report.getLevel() == RiskLevel.ELEVATED) {
-            dotConsoleStatus.setBackgroundResource(R.drawable.dot_warn);
+        cardScore.setVisibility(View.VISIBLE);
+        containerFakeServer.setVisibility(View.GONE);
+
+        int ringColorRes;
+        int verdictRes;
+        int descRes;
+        if (state == SentryUi.PhoneState.LOCKED) {
+            ringColorRes = R.color.danger;
+            verdictRes = R.string.safety_verdict_locked;
+            descRes = R.string.safety_desc_locked;
+        } else if (state == SentryUi.PhoneState.LIMITED) {
+            ringColorRes = R.color.warn;
+            verdictRes = R.string.safety_verdict_medium;
+            descRes = R.string.safety_desc_medium;
         } else {
-            dotConsoleStatus.setBackgroundResource(R.drawable.dot_mint);
+            ringColorRes = R.color.safe;
+            verdictRes = R.string.safety_verdict_low;
+            descRes = R.string.safety_desc_low;
         }
+        int ringColor = ContextCompat.getColor(this, ringColorRes);
+        scoreRing.setIndicatorColor(ringColor);
+        scoreRing.setProgressCompat(report.getScore(), false);
+        tvScoreNumber.setText(String.valueOf(report.getScore()));
+        tvVerdict.setText(verdictRes);
+        tvVerdict.setTextColor(ringColor);
+        tvScoreDesc.setText(descRes);
 
-        List<RiskSignal> signals = report.getSignals();
-        int triggered = 0;
-        for (RiskSignal s : signals) {
-            if (s.isPresent()) triggered++;
-        }
-        tvSignalCount.setText(triggered + " active · tap to toggle");
-
-        llSignals.removeAllViews();
-        for (int i = 0; i < signals.size(); i++) {
-            final RiskSignal signal = signals.get(i);
-            final boolean isSim = sdk.isSimulated(signal.getKey());
-            LinearLayout card = new LinearLayout(this);
-            LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            if (i > 0) {
-                cardLp.topMargin = dp(8);
-            }
-            card.setLayoutParams(cardLp);
-            card.setBackgroundResource(R.drawable.card_bg);
-            card.setOrientation(LinearLayout.HORIZONTAL);
-            card.setGravity(Gravity.CENTER_VERTICAL);
-            card.setPadding(dp(14), dp(12), dp(16), dp(12));
-            card.setClickable(true);
-            card.setFocusable(true);
-            card.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    PinSentry cur = PinSentry.get();
-                    if (cur.isSimulated(signal.getKey())) {
-                        cur.unsimulate(signal.getKey());
-                        render("Cleared simulated " + signal.getLabel().toLowerCase() + ".");
-                    } else {
-                        cur.simulate(signal.getKey());
-                        render("Simulated " + signal.getLabel().toLowerCase() + " (+" + signal.getWeight() + ").");
-                    }
-                }
-            });
-
-            FrameLayout badge = new FrameLayout(this);
-            badge.setLayoutParams(new LinearLayout.LayoutParams(dp(36), dp(36)));
-            badge.setBackgroundResource(signal.isPresent() ? R.drawable.badge_circle_danger : R.drawable.badge_circle_mint);
-
-            ImageView icon = new ImageView(this);
-            FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(dp(17), dp(17), Gravity.CENTER);
-            icon.setLayoutParams(iconLp);
-            icon.setImageResource(signal.isPresent() ? R.drawable.ic_alert : R.drawable.ic_check);
-            icon.setColorFilter(getColor(signal.isPresent() ? R.color.danger : R.color.accentDim));
-            badge.addView(icon);
-            card.addView(badge);
-
-            LinearLayout column = new LinearLayout(this);
-            column.setOrientation(LinearLayout.VERTICAL);
-            LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            colLp.leftMargin = dp(12);
-            column.setLayoutParams(colLp);
-
-            TextView label = new TextView(this);
-            label.setText(signal.getLabel() + (isSim ? " (sim)" : ""));
-            label.setTextSize(14f);
-            label.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
-            label.setTextColor(getColor(R.color.text));
-            column.addView(label);
-
-            TextView detail = new TextView(this);
-            detail.setText(signal.getDetail());
-            detail.setTextSize(11.5f);
-            detail.setTextColor(getColor(R.color.muted));
-            detail.setPadding(0, dp(2), 0, 0);
-            column.addView(detail);
-
-            card.addView(column);
-
-            TextView weight = new TextView(this);
-            weight.setText(signal.isPresent() ? "+" + signal.getWeight() : "clear");
-            weight.setTextSize(12f);
-            weight.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
-            weight.setPadding(dp(10), 0, 0, 0);
-            weight.setTextColor(signal.isPresent() ? getColor(R.color.danger) : getColor(R.color.accentDim));
-            card.addView(weight);
-
-            llSignals.addView(card);
-        }
-
-        StringBuilder pinText = new StringBuilder();
-        for (Pin pin : sdk.pins().all()) {
-            String hash = pin.getPrimary().isEmpty() ? "none" : pin.getPrimary().get(0);
-            String shortHash = hash.length() > 28 ? hash.substring(0, 28) + "..." : hash;
-            pinText.append(pin.getHost()).append("  ").append(shortHash).append("\n");
-        }
-        tvPins.setText(pinText.length() == 0 ? "No pins loaded" : pinText.toString().trim());
-
-        llEvents.removeAllViews();
-        List<SecurityEvent> events = sdk.eventsSnapshot();
-        int count = Math.min(events.size(), 10);
-        for (int i = 0; i < count; i++) {
-            SecurityEvent event = events.get(i);
-            TextView row = new TextView(this);
-            row.setTextSize(11f);
-            row.setPadding(0, dp(6), 0, dp(6));
-            row.setTypeface(android.graphics.Typeface.MONOSPACE);
-            row.setTextColor(getColor(R.color.text));
-            row.setText(clock.format(new Date(event.getTimestamp())) + "  " + event.getCategory() + "  " + event.getOutcome() + "\n" + event.getDetail());
-            llEvents.addView(row);
-        }
-        if (events.isEmpty()) {
-            TextView row = new TextView(this);
-            row.setTextSize(11f);
-            row.setTextColor(getColor(R.color.muted));
-            row.setText("No events recorded yet");
-            llEvents.addView(row);
+        if (SentryUi.isSimulationActive(sdk)) {
+            SentryUi.bindTestBanner(testBanner, sdk, getString(R.string.safety_banner_hacked));
+            containerNormal.setVisibility(View.GONE);
+            containerHackedTest.setVisibility(View.VISIBLE);
+            renderHackedMode(sdk, report);
+        } else {
+            SentryUi.bindTestBanner(testBanner, sdk, null);
+            containerHackedTest.setVisibility(View.GONE);
+            containerNormal.setVisibility(View.VISIBLE);
+            renderNormalMode(report);
         }
     }
 
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
+    private void renderNormalMode(RiskReport report) {
+        List<RiskSignal> problems = new ArrayList<>();
+        List<RiskSignal> passed = new ArrayList<>();
+        for (RiskSignal s : report.getSignals()) {
+            if (s.isPresent()) {
+                problems.add(s);
+            } else {
+                passed.add(s);
+            }
+        }
+
+        if (problems.isEmpty()) {
+            tvFindingsHeading.setVisibility(View.GONE);
+            llProblemRows.setVisibility(View.GONE);
+            dividerBeforePassed.setVisibility(View.GONE);
+        } else {
+            tvFindingsHeading.setVisibility(View.VISIBLE);
+            tvFindingsHeading.setText(problems.size() == 1
+                    ? getString(R.string.safety_findings_one)
+                    : getString(R.string.safety_findings_many, problems.size()));
+            llProblemRows.setVisibility(View.VISIBLE);
+            dividerBeforePassed.setVisibility(View.VISIBLE);
+            llProblemRows.removeAllViews();
+            for (int i = 0; i < problems.size(); i++) {
+                if (i > 0) {
+                    llProblemRows.addView(makeDivider());
+                }
+                llProblemRows.addView(makeFindingRow(problems.get(i), false));
+            }
+        }
+
+        tvPassedCount.setText(passed.size() == 1
+                ? getString(R.string.safety_passed_one)
+                : getString(R.string.safety_passed_many, passed.size()));
+        llPassedRows.removeAllViews();
+        for (int i = 0; i < passed.size(); i++) {
+            llPassedRows.addView(makeDivider());
+            llPassedRows.addView(makePassedRow(passed.get(i)));
+        }
+        llPassedRows.setVisibility(passedExpanded ? View.VISIBLE : View.GONE);
+        ivPassedChevron.setRotation(passedExpanded ? 90f : 0f);
+    }
+
+    private void renderHackedMode(PinSentry sdk, RiskReport report) {
+        llSimRows.removeAllViews();
+        List<RiskSignal> simSignals = new ArrayList<>();
+        int realCount = 0;
+        int realPoints = 0;
+        for (RiskSignal s : report.getSignals()) {
+            if (sdk.isSimulated(s.getKey())) {
+                simSignals.add(s);
+            } else if (s.isPresent()) {
+                realCount++;
+                realPoints += s.getWeight();
+            }
+        }
+
+        // Put highest weight simulated checks first to match mockup (hook +35, root +25, debugger +20)
+        java.util.Collections.sort(simSignals, new java.util.Comparator<RiskSignal>() {
+            @Override
+            public int compare(RiskSignal a, RiskSignal b) {
+                return Integer.compare(b.getWeight(), a.getWeight());
+            }
+        });
+
+        for (int i = 0; i < simSignals.size(); i++) {
+            if (i > 0) {
+                llSimRows.addView(makeDivider());
+            }
+            llSimRows.addView(makeFindingRow(simSignals.get(i), true));
+        }
+
+        if (realCount > 0) {
+            tvRealFindingsNote.setVisibility(View.VISIBLE);
+            tvRealFindingsNote.setText(realCount == 1
+                    ? getString(R.string.safety_test_real_one, realPoints)
+                    : getString(R.string.safety_test_real_many, realCount, realPoints));
+        } else {
+            tvRealFindingsNote.setVisibility(View.GONE);
+        }
+    }
+
+    private void renderFakeServerResult(NetworkResult result) {
+        boolean blocked = !result.isSuccess();
+        if (blocked) {
+            int safe = ContextCompat.getColor(this, R.color.safe);
+            fakeResultCircle.setBackgroundResource(R.drawable.bg_circle_safe_soft);
+            ivFakeResultIcon.setImageResource(R.drawable.ic_sb_shield_check);
+            ivFakeResultIcon.setImageTintList(ColorStateList.valueOf(safe));
+            tvFakeResultTitle.setText(R.string.safety_fake_blocked_title);
+            tvFakeResultTitle.setTextColor(ContextCompat.getColor(this, R.color.ink));
+            tvFakeResultSub.setText(R.string.safety_fake_blocked_sub);
+
+            if (result.isPinFailure()) {
+                tvFakeStep2Sub.setText(R.string.safety_step2_sub_mismatch);
+            } else if (result.isBlocked()) {
+                tvFakeStep2Sub.setText(R.string.safety_step2_sub_policy);
+            } else {
+                tvFakeStep2Sub.setText(R.string.safety_step2_sub_other);
+            }
+            tvFakeStep3Circle.setBackgroundResource(R.drawable.bg_circle_safe);
+            tvFakeStep3Title.setText(R.string.safety_step3_blocked);
+            tvFakeStep3Sub.setText(R.string.safety_step3_blocked_sub);
+        } else {
+            int danger = ContextCompat.getColor(this, R.color.danger);
+            fakeResultCircle.setBackgroundResource(R.drawable.bg_circle_danger_soft);
+            ivFakeResultIcon.setImageResource(R.drawable.ic_sb_alert_circle);
+            ivFakeResultIcon.setImageTintList(ColorStateList.valueOf(danger));
+            tvFakeResultTitle.setText(R.string.safety_fake_allowed_title);
+            tvFakeResultTitle.setTextColor(danger);
+            tvFakeResultSub.setText(R.string.safety_fake_allowed_sub);
+            tvFakeStep2Sub.setText(R.string.safety_step2_sub_allowed);
+            tvFakeStep3Circle.setBackgroundResource(R.drawable.bg_circle_danger);
+            tvFakeStep3Title.setText(R.string.safety_step3_allowed);
+            tvFakeStep3Sub.setText(R.string.safety_step3_allowed_sub);
+        }
+    }
+
+    private View makeFindingRow(RiskSignal signal, boolean dangerStyle) {
+        SentryUi.CheckCopy copy = SentryUi.checkCopy(this, signal);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(SentryUi.dp(this, 14), SentryUi.dp(this, 10), SentryUi.dp(this, 14), SentryUi.dp(this, 10));
+
+        FrameLayout badge = new FrameLayout(this);
+        int size = SentryUi.dp(this, 32);
+        badge.setLayoutParams(new LinearLayout.LayoutParams(size, size));
+        badge.setBackgroundResource(dangerStyle ? R.drawable.bg_circle_danger_soft : R.drawable.bg_circle_warn_soft);
+        badge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+
+        ImageView icon = new ImageView(this);
+        int iconSize = SentryUi.dp(this, 20);
+        FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER);
+        icon.setLayoutParams(iconLp);
+        icon.setImageResource(R.drawable.ic_sb_bang);
+        icon.setImageTintList(ColorStateList.valueOf(
+                ContextCompat.getColor(this, dangerStyle ? R.color.danger : R.color.warn)));
+        badge.addView(icon);
+        row.addView(badge);
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        colLp.setMarginStart(SentryUi.dp(this, 12));
+        colLp.setMarginEnd(SentryUi.dp(this, 8));
+        col.setLayoutParams(colLp);
+
+        TextView title = new TextView(this);
+        title.setText(copy.problemTitle);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        title.setTextColor(ContextCompat.getColor(this, R.color.ink));
+        title.setTypeface(ResourcesCompat.getFont(this, R.font.inter_semibold));
+        col.addView(title);
+
+        TextView sub = new TextView(this);
+        sub.setText(copy.problemSub);
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        sub.setTextColor(ContextCompat.getColor(this, R.color.muted));
+        sub.setTypeface(ResourcesCompat.getFont(this, R.font.inter_regular));
+        sub.setLineSpacing(SentryUi.dp(this, 2), 1f);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        subLp.topMargin = SentryUi.dp(this, 1);
+        sub.setLayoutParams(subLp);
+        col.addView(sub);
+
+        row.addView(col);
+
+        TextView points = new TextView(this);
+        points.setText("+" + signal.getWeight());
+        points.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        points.setTextColor(ContextCompat.getColor(this, dangerStyle ? R.color.danger : R.color.warn_points));
+        points.setTypeface(ResourcesCompat.getFont(this, R.font.inter_semibold));
+        row.addView(points);
+
+        return row;
+    }
+
+    private View makePassedRow(RiskSignal signal) {
+        SentryUi.CheckCopy copy = SentryUi.checkCopy(this, signal);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(SentryUi.dp(this, 14), SentryUi.dp(this, 10), SentryUi.dp(this, 14), SentryUi.dp(this, 10));
+
+        ImageView icon = new ImageView(this);
+        int size = SentryUi.dp(this, 16);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(size, size);
+        iconLp.setMarginStart(SentryUi.dp(this, 8));
+        iconLp.setMarginEnd(SentryUi.dp(this, 8));
+        icon.setLayoutParams(iconLp);
+        icon.setImageResource(R.drawable.ic_sb_check);
+        icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.safe)));
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(icon);
+
+        TextView title = new TextView(this);
+        title.setText(copy.okTitle);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        title.setTextColor(ContextCompat.getColor(this, R.color.ink_2));
+        title.setTypeface(ResourcesCompat.getFont(this, R.font.inter_medium));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMarginStart(SentryUi.dp(this, 12));
+        title.setLayoutParams(lp);
+        row.addView(title);
+
+        return row;
+    }
+
+    private View makeDivider() {
+        View divider = new View(this);
+        divider.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, SentryUi.dp(this, 1)));
+        divider.setBackgroundColor(ContextCompat.getColor(this, R.color.divider));
+        return divider;
     }
 }

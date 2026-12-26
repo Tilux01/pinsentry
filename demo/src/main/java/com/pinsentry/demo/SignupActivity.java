@@ -1,57 +1,64 @@
 package com.pinsentry.demo;
 
-import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.TextWatcher;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.auth.AuthResult;
+import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
 import com.pinsentry.sdk.PinSentry;
-import com.pinsentry.sdk.RiskLevel;
-import com.pinsentry.sdk.RiskReport;
 import com.pinsentry.sdk.SecurityPolicy;
 
-public class SignupActivity extends Activity {
+public class SignupActivity extends AppCompatActivity {
     private EditText etFullName;
     private EditText etEmail;
     private EditText etPassword;
-    private EditText etConfirmPassword;
+    private TextView tvNameError;
+    private TextView tvEmailError;
+    private TextView tvPasswordError;
     private Button btnCreateAccount;
-    private TextView tvSignupState;
-    private View dotSignupState;
+    private View testBanner;
+    private boolean isLoading = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.surface));
+        getWindow().setNavigationBarColor(ContextCompat.getColor(this, R.color.surface));
         setContentView(R.layout.activity_signup);
 
-        etFullName = (EditText) findViewById(R.id.etFullName);
-        etEmail = (EditText) findViewById(R.id.etEmail);
-        etPassword = (EditText) findViewById(R.id.etPassword);
-        etConfirmPassword = (EditText) findViewById(R.id.etConfirmPassword);
-        btnCreateAccount = (Button) findViewById(R.id.btnCreateAccount);
-        tvSignupState = (TextView) findViewById(R.id.tvSignupState);
-        dotSignupState = findViewById(R.id.dotSignupState);
+        etFullName = findViewById(R.id.etFullName);
+        etEmail = findViewById(R.id.etEmail);
+        etPassword = findViewById(R.id.etPassword);
+        tvNameError = findViewById(R.id.tvNameError);
+        tvEmailError = findViewById(R.id.tvEmailError);
+        tvPasswordError = findViewById(R.id.tvPasswordError);
+        btnCreateAccount = findViewById(R.id.btnCreateAccount);
+        testBanner = findViewById(R.id.testBanner);
+        ImageButton btnTogglePassword = findViewById(R.id.btnTogglePassword);
 
-        btnCreateAccount.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                attemptSignup();
-            }
-        });
+        SentryUi.bindPasswordToggle(etPassword, btnTogglePassword);
 
         View.OnClickListener backToLogin = new View.OnClickListener() {
             @Override
@@ -60,27 +67,24 @@ public class SignupActivity extends Activity {
             }
         };
         findViewById(R.id.btnBack).setOnClickListener(backToLogin);
-        findViewById(R.id.btnGoLogin).setOnClickListener(backToLogin);
-        findViewById(R.id.tvSignInLink).setOnClickListener(backToLogin);
 
-        View.OnClickListener openConsole = new View.OnClickListener() {
+        TextView tvSignInLink = findViewById(R.id.tvSignInLink);
+        tvSignInLink.setText(buildActionPrompt(
+                getString(R.string.signup_have_prefix) + " ",
+                getString(R.string.action_sign_in)));
+        tvSignInLink.setOnClickListener(backToLogin);
+
+        btnCreateAccount.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(SignupActivity.this, ConsoleActivity.class));
-            }
-        };
-        findViewById(R.id.btnBellConsole).setOnClickListener(openConsole);
-        findViewById(R.id.btnSignupConsole).setOnClickListener(openConsole);
-
-        findViewById(R.id.btnBench).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Toast.makeText(SignupActivity.this, "Running on-device benchmark...", Toast.LENGTH_SHORT).show();
-                Bench.run(SignupActivity.this);
+                attemptSignup();
             }
         });
 
-        DockHelper.bind(this, DockHelper.TAB_ACCOUNT, false);
+        clearErrorOnType(etFullName, tvNameError);
+        clearErrorOnType(etEmail, tvEmailError);
+        clearErrorOnType(etPassword, tvPasswordError);
+
         renderGuard();
     }
 
@@ -92,54 +96,45 @@ public class SignupActivity extends Activity {
 
     private void renderGuard() {
         PinSentry sdk = PinSentry.get();
-        RiskReport report = sdk.refresh();
+        sdk.refresh();
         SecurityPolicy policy = sdk.policy();
-        boolean networkAllowed = policy.isNetworkAllowed();
-        tvSignupState.setText(report.getLevel().display() + " · " + (!networkAllowed ? "Blocked" : (policy.isSensitiveOpsAllowed() ? "Registration open" : "Read-only")));
-        tvSignupState.setTextColor(getColor(!networkAllowed ? R.color.danger : (report.getLevel() == RiskLevel.ELEVATED ? R.color.warn : R.color.heroText)));
-        if (dotSignupState != null) {
-            if (!networkAllowed || report.getLevel() == RiskLevel.COMPROMISED) {
-                dotSignupState.setBackgroundResource(R.drawable.dot_danger);
-            } else if (report.getLevel() == RiskLevel.ELEVATED) {
-                dotSignupState.setBackgroundResource(R.drawable.dot_warn);
-            } else {
-                dotSignupState.setBackgroundResource(R.drawable.dot_mint);
-            }
-        }
+        SentryUi.bindTestBanner(testBanner, sdk, null);
+        boolean locked = SentryUi.stateFor(policy) == SentryUi.PhoneState.LOCKED;
+        btnCreateAccount.setEnabled(!locked && !isLoading);
     }
 
     private void attemptSignup() {
+        tvNameError.setVisibility(View.GONE);
+        tvEmailError.setVisibility(View.GONE);
+        tvPasswordError.setVisibility(View.GONE);
+
         final String fullName = etFullName.getText().toString().trim();
         final String email = etEmail.getText().toString().trim();
         String password = etPassword.getText().toString();
-        String confirm = etConfirmPassword.getText().toString();
 
         if (fullName.length() < 2) {
-            etFullName.setError("Enter your full name");
+            showFieldError(tvNameError, getString(R.string.err_name_short));
             etFullName.requestFocus();
             return;
         }
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError("Enter a valid email address");
+            showFieldError(tvEmailError, getString(R.string.err_email_invalid));
             etEmail.requestFocus();
             return;
         }
         if (password.length() < 6) {
-            etPassword.setError("Password must be at least 6 characters");
+            showFieldError(tvPasswordError, getString(R.string.err_password_short));
             etPassword.requestFocus();
-            return;
-        }
-        if (!password.equals(confirm)) {
-            etConfirmPassword.setError("Passwords do not match");
-            etConfirmPassword.requestFocus();
             return;
         }
 
         PinSentry sdk = PinSentry.get();
+        sdk.refresh();
         SecurityPolicy policy = sdk.policy();
         if (!policy.isNetworkAllowed()) {
-            sdk.log("AUTH", "SIGN_UP_REFUSED", "policy blocked account creation on a " + sdk.refresh().getLevel().display() + " device");
-            refuse(policy);
+            sdk.log("AUTH", "SIGN_UP_REFUSED", "policy blocked account creation on a " + sdk.report().getLevel().display() + " device");
+            showFieldError(tvPasswordError, getString(R.string.status_locked_sub));
+            renderGuard();
             return;
         }
 
@@ -150,9 +145,17 @@ public class SignupActivity extends Activity {
                     public void onComplete(@NonNull Task<AuthResult> task) {
                         if (!task.isSuccessful() || task.getResult() == null || task.getResult().getUser() == null) {
                             setLoading(false);
-                            String msg = FirebaseRepo.friendlyAuthError(task.getException());
-                            PinSentry.get().log("AUTH", "SIGN_UP_FAILED", msg);
-                            showAuthError("Unable to create account", msg);
+                            Exception ex = task.getException();
+                            String msg = plainSignupError(ex);
+                            PinSentry.get().log("AUTH", "SIGN_UP_FAILED", FirebaseRepo.friendlyAuthError(ex));
+                            if (ex instanceof FirebaseAuthException) {
+                                String code = ((FirebaseAuthException) ex).getErrorCode();
+                                if ("ERROR_INVALID_EMAIL".equals(code) || "ERROR_EMAIL_ALREADY_IN_USE".equals(code)) {
+                                    showFieldError(tvEmailError, msg);
+                                    return;
+                                }
+                            }
+                            showFieldError(tvPasswordError, msg);
                             return;
                         }
 
@@ -181,32 +184,66 @@ public class SignupActivity extends Activity {
                 });
     }
 
+    private String plainSignupError(Exception exception) {
+        if (exception instanceof FirebaseNetworkException) {
+            return getString(R.string.err_no_internet);
+        }
+        if (exception instanceof FirebaseAuthException) {
+            String code = ((FirebaseAuthException) exception).getErrorCode();
+            if ("ERROR_INVALID_EMAIL".equals(code)) {
+                return getString(R.string.err_email_invalid);
+            }
+            if ("ERROR_EMAIL_ALREADY_IN_USE".equals(code)) {
+                return getString(R.string.err_email_in_use);
+            }
+            if ("ERROR_WEAK_PASSWORD".equals(code)) {
+                return getString(R.string.err_password_short);
+            }
+            if ("ERROR_TOO_MANY_REQUESTS".equals(code)) {
+                return getString(R.string.err_too_many_attempts);
+            }
+        }
+        return getString(R.string.err_service_unavailable);
+    }
+
     private void setLoading(boolean loading) {
-        btnCreateAccount.setEnabled(!loading);
-        btnCreateAccount.setText(loading ? "Creating account..." : "Create account");
+        isLoading = loading;
+        boolean locked = SentryUi.stateFor(PinSentry.get().policy()) == SentryUi.PhoneState.LOCKED;
+        btnCreateAccount.setEnabled(!loading && !locked);
+        btnCreateAccount.setText(loading ? R.string.action_creating_account : R.string.action_create_account);
     }
 
-    private void showAuthError(String title, String message) {
-        new AlertDialog.Builder(this)
-                .setTitle(title)
-                .setMessage(message)
-                .setPositiveButton("OK", null)
-                .show();
+    private void showFieldError(TextView target, String message) {
+        target.setText(message);
+        target.setVisibility(View.VISIBLE);
     }
 
-    private void refuse(SecurityPolicy policy) {
-        new AlertDialog.Builder(this)
-                .setTitle("Registration refused")
-                .setMessage("This device failed the integrity policy, so account creation was blocked.\n\nPinning mode: "
-                        + policy.getPinningMode().display()
-                        + "\nClearing simulated signals in the security console restores access.")
-                .setPositiveButton("Open console", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        startActivity(new Intent(SignupActivity.this, ConsoleActivity.class));
-                    }
-                })
-                .setNegativeButton("Close", null)
-                .show();
+    private void clearErrorOnType(EditText field, final TextView errorView) {
+        field.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (errorView.getVisibility() == View.VISIBLE) {
+                    errorView.setVisibility(View.GONE);
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+    }
+
+    private CharSequence buildActionPrompt(String prefix, String action) {
+        SpannableStringBuilder sb = new SpannableStringBuilder(prefix);
+        int start = sb.length();
+        sb.append(action);
+        sb.setSpan(new StyleSpan(Typeface.BOLD), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.link)),
+                start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return sb;
     }
 }

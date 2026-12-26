@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_pad_signed_in">20dp</dimen>
+    <dimen name="screen_pad_auth">24dp</dimen>
+    <dimen name="screen_top_auth">40dp</dimen>
+    <dimen name="screen_top_signed_in">24dp</dimen>
+    <dimen name="screen_top_header">16dp</dimen>
+    <dimen name="screen_bottom_pad">24dp</dimen>
+
+    <dimen name="gap_xs">8dp</dimen>
+    <dimen name="gap_sm">12dp</dimen>
+    <dimen name="gap_md">16dp</dimen>
+    <dimen name="gap_lg">20dp</dimen>
+    <dimen name="gap_xl">24dp</dimen>
+
+    <dimen name="radius_input">12dp</dimen>
+    <dimen name="radius_card_sm">14dp</dimen>
+    <dimen name="radius_card">16dp</dimen>
+    <dimen name="radius_balance">20dp</dimen>
+    <dimen name="radius_tile">12dp</dimen>
+    <dimen name="radius_tile_sm">10dp</dimen>
+    <dimen name="radius_pill">999dp</dimen>
+
+    <dimen name="input_height">52dp</dimen>
+    <dimen name="amount_height">60dp</dimen>
+    <dimen name="button_height">52dp</dimen>
+    <dimen name="button_inline_height">48dp</dimen>
+    <dimen name="touch_min">48dp</dimen>
+    <dimen name="bottom_nav_height">80dp</dimen>
+    <dimen name="test_banner_min_height">40dp</dimen>
+
+    <dimen name="score_ring_size">92dp</dimen>
+    <dimen name="score_ring_stroke">9dp</dimen>
+
+    <dimen name="logo_tile_size">40dp</dimen>
+    <dimen name="avatar_home_size">44dp</dimen>
+    <dimen name="avatar_account_size">52dp</dimen>
+    <dimen name="status_circle_size">40dp</dimen>
+    <dimen name="row_circle_size">32dp</dimen>
+    <dimen name="tile_icon_box_size">40dp</dimen>
+    <dimen name="test_icon_box_size">36dp</dimen>
+    <dimen name="result_shield_circle">56dp</dimen>
+    <dimen name="step_circle_size">28dp</dimen>
+</resources>

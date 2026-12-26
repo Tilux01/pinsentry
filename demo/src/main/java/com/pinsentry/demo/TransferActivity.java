@@ -1,61 +1,124 @@
 package com.pinsentry.demo;
 
-import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.TextWatcher;
+import android.text.style.ForegroundColorSpan;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import com.google.firebase.auth.FirebaseUser;
 import com.pinsentry.sdk.NetworkResult;
 import com.pinsentry.sdk.PinSentry;
-import com.pinsentry.sdk.RiskLevel;
 import com.pinsentry.sdk.RiskReport;
 import com.pinsentry.sdk.SecurityPolicy;
 
-public class TransferActivity extends Activity {
-
+public class TransferActivity extends AppCompatActivity {
     private static final String CHANNEL = "https://api.github.com/zen";
+    private static final String CHANNEL_HOST = "api.github.com";
 
-    private EditText etBeneficiary;
+    private View testBanner;
+    private View containerForm;
+    private View containerPaused;
+    private View containerSuccess;
+
+    private TextView tvAvailable;
+    private EditText etRecipient;
     private EditText etAccount;
     private EditText etAmount;
-    private EditText etNarration;
-    private TextView tvPolicy;
-    private TextView tvAvailableHero;
-    private TextView tvHostSub;
-    private TextView tvTransferBadge;
-    private View dotTransferPolicy;
-    private View cardResult;
-    private ImageView ivResultIcon;
-    private TextView tvResultTitle;
-    private TextView tvResult;
-    private Button btnAuthorise;
+    private EditText etNote;
+    private View amountContainer;
+    private TextView tvRecipientError;
+    private TextView tvAccountError;
+    private TextView tvAmountError;
+    private TextView tvSendFail;
+    private Button btnSendMoney;
+    private ImageView ivSecureLock;
+    private TextView tvSecureFooter;
+
+    private View pausedCard;
+    private View pausedIconCircle;
+    private TextView tvPausedTitle;
+    private TextView tvPausedBody;
+    private TextView tvPausedFound;
+    private Button btnPausedCheckAgain;
+    private Button btnPausedHowToFix;
+
+    private TextView tvSuccessSub;
+    private TextView tvSuccessMeta;
+
+    private boolean isSending = false;
+    private boolean secureCheckFailed = false;
+    private boolean showingSuccess = false;
 
     @Override
-    protected void onCreate(Bundle saved) {
-        super.onCreate(saved);
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_transfer);
 
-        etBeneficiary = (EditText) findViewById(R.id.etBeneficiary);
-        etAccount = (EditText) findViewById(R.id.etAccount);
-        etAmount = (EditText) findViewById(R.id.etAmount);
-        etNarration = (EditText) findViewById(R.id.etNarration);
-        tvPolicy = (TextView) findViewById(R.id.tvPolicy);
-        tvAvailableHero = (TextView) findViewById(R.id.tvAvailableHero);
-        tvHostSub = (TextView) findViewById(R.id.tvHostSub);
-        tvTransferBadge = (TextView) findViewById(R.id.tvTransferBadge);
-        dotTransferPolicy = findViewById(R.id.dotTransferPolicy);
-        cardResult = findViewById(R.id.cardResult);
-        ivResultIcon = (ImageView) findViewById(R.id.ivResultIcon);
-        tvResultTitle = (TextView) findViewById(R.id.tvResultTitle);
-        tvResult = (TextView) findViewById(R.id.tvResult);
-        btnAuthorise = (Button) findViewById(R.id.btnAuthorise);
+        testBanner = findViewById(R.id.testBanner);
+        containerForm = findViewById(R.id.containerForm);
+        containerPaused = findViewById(R.id.containerPaused);
+        containerSuccess = findViewById(R.id.containerSuccess);
+
+        tvAvailable = findViewById(R.id.tvAvailable);
+        etRecipient = findViewById(R.id.etRecipient);
+        etAccount = findViewById(R.id.etAccount);
+        etAmount = findViewById(R.id.etAmount);
+        etNote = findViewById(R.id.etNote);
+        amountContainer = findViewById(R.id.amountContainer);
+        tvRecipientError = findViewById(R.id.tvRecipientError);
+        tvAccountError = findViewById(R.id.tvAccountError);
+        tvAmountError = findViewById(R.id.tvAmountError);
+        tvSendFail = findViewById(R.id.tvSendFail);
+        btnSendMoney = findViewById(R.id.btnSendMoney);
+        ivSecureLock = findViewById(R.id.ivSecureLock);
+        tvSecureFooter = findViewById(R.id.tvSecureFooter);
+
+        pausedCard = findViewById(R.id.pausedCard);
+        pausedIconCircle = findViewById(R.id.pausedIconCircle);
+        tvPausedTitle = findViewById(R.id.tvPausedTitle);
+        tvPausedBody = findViewById(R.id.tvPausedBody);
+        tvPausedFound = findViewById(R.id.tvPausedFound);
+        btnPausedCheckAgain = findViewById(R.id.btnPausedCheckAgain);
+        btnPausedHowToFix = findViewById(R.id.btnPausedHowToFix);
+
+        tvSuccessSub = findViewById(R.id.tvSuccessSub);
+        tvSuccessMeta = findViewById(R.id.tvSuccessMeta);
+
+        TextView tvNoteLabel = findViewById(R.id.tvNoteLabel);
+        String mainLabel = getString(R.string.send_note_label) + " ";
+        String optLabel = getString(R.string.send_note_optional);
+        SpannableStringBuilder sb = new SpannableStringBuilder(mainLabel);
+        int start = sb.length();
+        sb.append(optLabel);
+        sb.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.muted)),
+                start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.NORMAL),
+                start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        tvNoteLabel.setText(sb);
+        tvNoteLabel.setTypeface(ResourcesCompat.getFont(this, R.font.inter_semibold));
+
+        etAmount.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            @Override
+            public void onFocusChange(View v, boolean hasFocus) {
+                amountContainer.setBackgroundResource(hasFocus ? R.drawable.bg_input_focused : R.drawable.bg_input_normal);
+            }
+        });
 
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -64,156 +127,202 @@ public class TransferActivity extends Activity {
             }
         });
 
-        findViewById(R.id.btnConsole).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(TransferActivity.this, ConsoleActivity.class));
-            }
-        });
-
-        btnAuthorise.setOnClickListener(new View.OnClickListener() {
+        btnSendMoney.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 review();
             }
         });
 
-        cardResult.setVisibility(View.GONE);
-        DockHelper.bind(this, DockHelper.TAB_SEND, true);
+        btnPausedCheckAgain.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                secureCheckFailed = false;
+                renderPolicy();
+                Toast.makeText(TransferActivity.this, R.string.home_rescan_done, Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        btnPausedHowToFix.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(TransferActivity.this, ConsoleActivity.class));
+            }
+        });
+
+        View.OnClickListener goHome = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(TransferActivity.this, DashboardActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(intent);
+                overridePendingTransition(0, 0);
+                finish();
+            }
+        };
+        findViewById(R.id.btnBackToHome).setOnClickListener(goHome);
+        findViewById(R.id.btnSuccessDone).setOnClickListener(goHome);
+
+        clearErrorOnType(etRecipient, tvRecipientError);
+        clearErrorOnType(etAccount, tvAccountError);
+        clearErrorOnType(etAmount, tvAmountError);
+
+        SentryUi.bindBottomNav(this, R.id.nav_send);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        renderPolicy();
+        if (!showingSuccess) {
+            renderPolicy();
+        }
     }
 
     private void renderPolicy() {
         PinSentry sdk = PinSentry.get();
         RiskReport report = sdk.refresh();
         SecurityPolicy policy = sdk.policy();
-        boolean allowed = policy.isSensitiveOpsAllowed();
+        SentryUi.PhoneState state = SentryUi.stateFor(policy);
 
-        tvAvailableHero.setText(DemoLedger.money(DemoLedger.balance()));
-        tvHostSub.setText(host() + " · " + policy.getPinningMode().display());
+        SentryUi.bindTestBanner(testBanner, sdk, null);
 
-        if (!allowed || report.getLevel() == RiskLevel.COMPROMISED) {
-            dotTransferPolicy.setBackgroundResource(R.drawable.dot_danger);
-        } else if (report.getLevel() == RiskLevel.ELEVATED) {
-            dotTransferPolicy.setBackgroundResource(R.drawable.dot_warn);
-        } else {
-            dotTransferPolicy.setBackgroundResource(R.drawable.dot_mint);
+        if (showingSuccess) {
+            containerForm.setVisibility(View.GONE);
+            containerPaused.setVisibility(View.GONE);
+            containerSuccess.setVisibility(View.VISIBLE);
+            return;
         }
 
-        if (allowed) {
-            tvTransferBadge.setText("Channel verified · " + report.getLevel().display());
-            tvTransferBadge.setTextColor(getColor(R.color.heroText));
-            tvPolicy.setTextColor(getColor(R.color.muted));
-            tvPolicy.setText("Pinning " + policy.getPinningMode().display() + " on " + host() + ". This device passed integrity checks.");
-        } else if (policy.isNetworkAllowed()) {
-            tvTransferBadge.setText("Read-only · Transfers suspended");
-            tvTransferBadge.setTextColor(getColor(R.color.warn));
-            tvPolicy.setTextColor(getColor(R.color.danger));
-            tvPolicy.setText("Risk level is " + report.getLevel().display() + " (" + report.getScore() + "/100). Balance viewing stays open, but transfers are blocked.");
-        } else {
-            tvTransferBadge.setText("Transfers suspended");
-            tvTransferBadge.setTextColor(getColor(R.color.danger));
-            tvPolicy.setTextColor(getColor(R.color.danger));
-            tvPolicy.setText("Device is Compromised (" + report.getScore() + "/100). Outbound channels and transfers are blocked.");
+        if (state != SentryUi.PhoneState.SAFE) {
+            containerForm.setVisibility(View.GONE);
+            containerSuccess.setVisibility(View.GONE);
+            containerPaused.setVisibility(View.VISIBLE);
+
+            boolean locked = state == SentryUi.PhoneState.LOCKED;
+            int textColor = ContextCompat.getColor(this, locked ? R.color.danger : R.color.warn_text);
+            pausedCard.setBackgroundResource(locked ? R.drawable.bg_status_danger : R.drawable.bg_status_warn);
+            pausedIconCircle.setBackgroundResource(locked ? R.drawable.bg_circle_danger : R.drawable.bg_circle_warn);
+            tvPausedTitle.setText(locked ? R.string.send_locked_title : R.string.send_paused_title);
+            tvPausedTitle.setTextColor(textColor);
+            tvPausedBody.setText(locked ? R.string.send_locked_body : R.string.send_paused_body);
+            tvPausedBody.setTextColor(textColor);
+
+            String reason = SentryUi.topFindingLower(this, report);
+            if (reason != null) {
+                tvPausedFound.setVisibility(View.VISIBLE);
+                tvPausedFound.setTextColor(textColor);
+                tvPausedFound.setText(SentryUi.boldPrefix(
+                        this, getString(R.string.status_found_prefix) + " ", reason + "."));
+            } else {
+                tvPausedFound.setVisibility(View.GONE);
+            }
+
+            btnPausedCheckAgain.setBackgroundResource(locked ? R.drawable.bg_btn_danger_filled : R.drawable.bg_btn_warn_filled);
+            btnPausedHowToFix.setBackgroundResource(locked ? R.drawable.bg_btn_danger_outline : R.drawable.bg_btn_warn_outline);
+            btnPausedHowToFix.setTextColor(textColor);
+            return;
         }
-        btnAuthorise.setEnabled(allowed);
-        btnAuthorise.setAlpha(allowed ? 1f : 0.45f);
+
+        containerPaused.setVisibility(View.GONE);
+        containerSuccess.setVisibility(View.GONE);
+        containerForm.setVisibility(View.VISIBLE);
+        tvAvailable.setText(SentryUi.formatNaira(DemoLedger.balance()));
+
+        if (secureCheckFailed) {
+            int danger = ContextCompat.getColor(this, R.color.danger);
+            ivSecureLock.setImageTintList(ColorStateList.valueOf(danger));
+            tvSecureFooter.setTextColor(danger);
+            tvSecureFooter.setText(R.string.send_secure_fail);
+            btnSendMoney.setEnabled(false);
+        } else {
+            int muted = ContextCompat.getColor(this, R.color.muted);
+            ivSecureLock.setImageTintList(ColorStateList.valueOf(muted));
+            tvSecureFooter.setTextColor(muted);
+            tvSecureFooter.setText(R.string.send_secure_ok);
+            btnSendMoney.setEnabled(!isSending);
+        }
     }
 
     private void review() {
+        clearErrors();
+
         PinSentry sdk = PinSentry.get();
         sdk.refresh();
         SecurityPolicy policy = sdk.policy();
         if (!policy.isSensitiveOpsAllowed()) {
             sdk.log("TRANSFER", "BLOCKED", "Transfer blocked at " + policy.getLevel().name());
-            cardResult.setVisibility(View.VISIBLE);
-            fail("Blocked by security policy", "Current risk level is " + policy.getLevel().display() + ". Sensitive transfers are suspended.");
             renderPolicy();
             return;
         }
 
-        String name = etBeneficiary.getText().toString().trim();
-        String account = etAccount.getText().toString().trim();
-        String amount = etAmount.getText().toString().trim().replace(",", "");
-        String narration = etNarration.getText().toString().trim();
+        final String name = etRecipient.getText().toString().trim();
+        final String account = etAccount.getText().toString().trim();
+        final String rawAmount = etAmount.getText().toString().trim().replace(",", "");
+        final String note = etNote.getText().toString().trim();
 
         if (name.length() < 2) {
-            etBeneficiary.setError("Enter the beneficiary name");
-            etBeneficiary.requestFocus();
+            showError(tvRecipientError, getString(R.string.err_recipient_name));
+            etRecipient.requestFocus();
             return;
         }
         if (!account.matches("\\d{10}")) {
-            etAccount.setError("Account number must be 10 digits");
+            showError(tvAccountError, getString(R.string.err_account_number));
             etAccount.requestFocus();
             return;
         }
         long kobo;
         try {
-            kobo = Math.round(Double.parseDouble(amount) * 100);
+            kobo = Math.round(Double.parseDouble(rawAmount) * 100);
         } catch (Exception e) {
-            etAmount.setError("Enter an amount, for example 25000");
+            showError(tvAmountError, getString(R.string.err_amount_empty));
             etAmount.requestFocus();
             return;
         }
         if (kobo <= 0) {
-            etAmount.setError("Amount must be greater than zero");
+            showError(tvAmountError, getString(R.string.err_amount_empty));
             etAmount.requestFocus();
             return;
         }
         if (kobo > DemoLedger.balance()) {
-            etAmount.setError("Amount exceeds available balance of " + DemoLedger.money(DemoLedger.balance()));
+            showError(tvAmountError, getString(R.string.err_amount_over));
             etAmount.requestFocus();
             return;
         }
 
-        String message = DemoLedger.money(kobo)
-                + "\n\nTo  " + name
-                + "\nAccount  " + DemoLedger.format(account)
-                + "\nChannel  " + host()
-                + "\nPinning  " + PinSentry.get().policy().getPinningMode().display()
-                + (narration.isEmpty() ? "" : "\nNarration  " + narration);
+        String confirmBody = getString(R.string.send_confirm_body,
+                SentryUi.formatNaira(kobo), name, DemoLedger.format(account));
+        if (!note.isEmpty()) {
+            confirmBody += getString(R.string.send_confirm_note, note);
+        }
 
-        final String fName = name;
-        final String fAccount = account;
-        final long fKobo = kobo;
-        final String fNote = narration;
-
+        final long finalKobo = kobo;
         new AlertDialog.Builder(this)
-                .setTitle("Confirm transfer")
-                .setMessage(message)
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Authorise", new DialogInterface.OnClickListener() {
+                .setTitle(R.string.send_confirm_title)
+                .setMessage(confirmBody)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.home_action_send, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        execute(fName, fAccount, fKobo, fNote);
+                        execute(name, account, finalKobo, note);
                     }
                 })
                 .show();
     }
 
-    private void execute(final String name, final String account, final long kobo, final String narration) {
+    private void execute(final String name, final String account, final long kobo, final String note) {
         PinSentry sdk = PinSentry.get();
         sdk.refresh();
         SecurityPolicy policy = sdk.policy();
         if (!policy.isSensitiveOpsAllowed()) {
             sdk.log("TRANSFER", "BLOCKED", "Transfer blocked at " + policy.getLevel().name());
-            cardResult.setVisibility(View.VISIBLE);
-            fail("Blocked by security policy", "Sensitive transfers are suspended on a " + policy.getLevel().display() + " device.");
             renderPolicy();
             return;
         }
-        cardResult.setVisibility(View.VISIBLE);
-        ivResultIcon.setImageResource(R.drawable.ic_refresh);
-        ivResultIcon.setColorFilter(getColor(R.color.muted));
-        tvResultTitle.setTextColor(getColor(R.color.text));
-        tvResultTitle.setText("Authorising");
-        tvResult.setText("Opening a certificate-pinned channel to " + host() + ".");
-        btnAuthorise.setEnabled(false);
+
+        isSending = true;
+        btnSendMoney.setEnabled(false);
+        btnSendMoney.setText(R.string.send_sending);
+        tvSendFail.setVisibility(View.GONE);
 
         new Thread(new Runnable() {
             @Override
@@ -222,74 +331,84 @@ public class TransferActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        btnAuthorise.setEnabled(PinSentry.get().policy().isSensitiveOpsAllowed());
+                        isSending = false;
+                        btnSendMoney.setText(R.string.home_action_send);
 
                         if (result.isBlocked()) {
-                            fail("Blocked by security policy", "The SDK refused to open the channel before any credentials left the device.\n\n" + detail(result.getError()));
+                            renderPolicy();
                             return;
                         }
                         if (result.isPinFailure()) {
-                            fail("Certificate pin mismatch", "The certificate presented by the host is not in the pinned set. The transfer was aborted.\n\n" + detail(result.getError()));
+                            secureCheckFailed = true;
+                            showError(tvSendFail, getString(R.string.send_fail_mismatch));
+                            renderPolicy();
                             return;
                         }
                         if (!result.isSuccess()) {
-                            fail("Channel unavailable", "The pinned endpoint could not be reached, so nothing was sent.\n\n" + detail(result.getError()));
+                            btnSendMoney.setEnabled(PinSentry.get().policy().isSensitiveOpsAllowed());
+                            showError(tvSendFail, getString(R.string.send_fail_unavailable));
                             return;
                         }
 
                         final String reference = "PS-" + Long.toString(System.currentTimeMillis(), 36).toUpperCase();
                         FirebaseUser user = FirebaseRepo.currentUser();
                         if (user != null) {
-                            FirebaseRepo.recordTransfer(user.getUid(), name, account, kobo, narration, reference, host(), null);
+                            FirebaseRepo.recordTransfer(user.getUid(), name, account, kobo, note, reference, CHANNEL_HOST, null);
                         }
 
                         if (!DemoLedger.debit(kobo, name)) {
-                            fail("Declined", "The available balance changed before settlement, so the debit was rejected.");
+                            btnSendMoney.setEnabled(PinSentry.get().policy().isSensitiveOpsAllowed());
+                            showError(tvSendFail, getString(R.string.send_fail_balance));
                             return;
                         }
 
                         PinSentry.get().log("transfer", "authorised", name + " " + DemoLedger.money(kobo));
                         PinSentry.get().events();
-                        tvAvailableHero.setText(DemoLedger.money(DemoLedger.balance()));
 
-                        ivResultIcon.setImageResource(R.drawable.ic_check);
-                        ivResultIcon.setColorFilter(getColor(R.color.accentDim));
-                        tvResultTitle.setText("Transfer authorised");
-                        tvResultTitle.setTextColor(getColor(R.color.accentDim));
-                        tvResult.setText(DemoLedger.money(kobo) + " sent to " + name
-                                + "\n\nReference  " + reference
-                                + "\nChannel  HTTP " + result.getStatus() + " over pinned TLS"
-                                + "\nHost  " + host()
-                                + "\nAvailable balance  " + DemoLedger.money(DemoLedger.balance())
-                                + (narration.isEmpty() ? "" : "\nNarration  " + narration));
-
-                        etBeneficiary.setText("");
+                        etRecipient.setText("");
                         etAccount.setText("");
                         etAmount.setText("");
-                        etNarration.setText("");
+                        etNote.setText("");
+
+                        showingSuccess = true;
+                        tvSuccessSub.setText(getString(R.string.send_success_sub, SentryUi.formatNaira(kobo), name));
+                        tvSuccessMeta.setText(getString(R.string.send_success_ref, reference)
+                                + "\n" + getString(R.string.send_success_balance, SentryUi.formatNaira(DemoLedger.balance())));
+                        renderPolicy();
                     }
                 });
             }
         }).start();
     }
 
-    private void fail(String title, String message) {
-        ivResultIcon.setImageResource(R.drawable.ic_alert);
-        ivResultIcon.setColorFilter(getColor(R.color.danger));
-        tvResultTitle.setTextColor(getColor(R.color.danger));
-        tvResultTitle.setText(title);
-        tvResult.setText(message);
+    private void clearErrors() {
+        tvRecipientError.setVisibility(View.GONE);
+        tvAccountError.setVisibility(View.GONE);
+        tvAmountError.setVisibility(View.GONE);
+        tvSendFail.setVisibility(View.GONE);
     }
 
-    private String detail(String error) {
-        return error == null ? "No further detail was reported." : error;
+    private void showError(TextView view, String message) {
+        view.setText(message);
+        view.setVisibility(View.VISIBLE);
     }
 
-    private String host() {
-        try {
-            return new java.net.URI(CHANNEL).getHost();
-        } catch (Exception e) {
-            return CHANNEL;
-        }
+    private void clearErrorOnType(EditText field, final TextView errorView) {
+        field.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (errorView.getVisibility() == View.VISIBLE) {
+                    errorView.setVisibility(View.GONE);
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
     }
 }

@@ -1,4 +1,250 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PinSentry Bank</string>
+    <string name="app_name">Sentry Bank</string>
+
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="action_back_to_sign_in">Back to sign in</string>
+    <string name="action_back_to_home">Back to home</string>
+    <string name="action_check_again">Check again</string>
+    <string name="action_how_to_fix">How to fix</string>
+    <string name="action_done">Done</string>
+    <string name="action_show_password">Show password</string>
+    <string name="action_hide_password">Hide password</string>
+    <string name="action_hide_balance">Hide balance</string>
+    <string name="action_show_balance">Show balance</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="label_test_badge">TEST</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_send">Send</string>
+    <string name="nav_safety">Safety</string>
+    <string name="nav_account">Account</string>
+
+    <!-- Status messages -->
+    <string name="status_safe_title">Your phone is safe</string>
+    <string name="status_safe_sub">All features are on.</string>
+    <string name="status_limited_title">Limited mode</string>
+    <string name="status_limited_sub">You can check your balance. Sending money is paused.</string>
+    <string name="status_locked_title">Phone locked for safety</string>
+    <string name="status_locked_sub">Sign-in, balance and transfers are locked.</string>
+    <string name="status_why_prefix">Why:</string>
+    <string name="status_found_prefix">Found:</string>
+
+    <string name="login_status_safe_bold">This phone is safe to use.</string>
+    <string name="login_status_safe_rest"> We check it every time you open the app.</string>
+    <string name="login_status_limited_bold">Limited mode.</string>
+    <string name="login_status_limited_rest"> You can sign in, but sending money is paused.</string>
+    <string name="login_status_locked_bold">Phone locked for safety.</string>
+    <string name="login_status_locked_rest"> Sign-in, balance and transfers are locked.</string>
+
+    <!-- 01 Sign in -->
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to see your balance and send money.</string>
+    <string name="label_email">Email</string>
+    <string name="hint_email">you@example.com</string>
+    <string name="label_password">Password</string>
+    <string name="hint_password">Your password</string>
+    <string name="action_sign_in">Sign in</string>
+    <string name="action_signing_in">Signing in…</string>
+    <string name="login_new_prefix">New to Sentry Bank? </string>
+    <string name="action_create_account">Create account</string>
+
+    <!-- Auth errors -->
+    <string name="err_email_invalid">Enter a valid email address.</string>
+    <string name="err_password_short">Password must be at least 6 characters.</string>
+    <string name="err_name_short">Enter your full name.</string>
+    <string name="err_wrong_credentials">Wrong email or password.</string>
+    <string name="err_no_internet">No internet connection. Try again.</string>
+    <string name="err_email_in_use">An account with this email already exists.</string>
+    <string name="err_account_disabled">This account has been turned off.</string>
+    <string name="err_too_many_attempts">Too many tries. Wait a moment and try again.</string>
+    <string name="err_service_unavailable">Couldn\'t sign in right now. Try again in a moment.</string>
+    <string name="err_phone_locked_signin">Sign-in is locked until this phone passes the safety check.</string>
+
+    <!-- 02 Create account -->
+    <string name="signup_title">Create your account</string>
+    <string name="signup_subtitle">It takes about a minute.</string>
+    <string name="label_full_name">Full name</string>
+    <string name="hint_full_name">e.g. Adaeze Okonkwo</string>
+    <string name="hint_create_password">Create a password</string>
+    <string name="helper_password_length">At least 6 characters.</string>
+    <string name="action_creating_account">Creating account…</string>
+    <string name="signup_have_prefix">Already have an account? </string>
+
+    <!-- 03/04 Home -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="greeting_default_name">Customer</string>
+    <string name="home_available_balance">Available balance</string>
+    <string name="home_balance_masked">₦ ••••••</string>
+    <string name="home_balance_locked">Balance hidden while the phone is locked.</string>
+    <string name="home_account_format">Account %1$s</string>
+    <string name="home_action_send">Send money</string>
+    <string name="home_action_safety">Safety check</string>
+    <string name="home_paused_pill">Paused</string>
+    <string name="home_recent_activity">Recent activity</string>
+    <string name="home_empty_title">No transfers yet</string>
+    <string name="home_empty_sub">Money you send will show up here.</string>
+    <string name="home_rescan_done">Safety check updated.</string>
+
+    <!-- 05/06 Send money -->
+    <string name="send_title">Send money</string>
+    <string name="send_available">Available</string>
+    <string name="send_recipient_label">Recipient name</string>
+    <string name="send_recipient_hint">e.g. Adaeze Okonkwo</string>
+    <string name="send_account_label">Account number</string>
+    <string name="send_account_hint">10-digit account number</string>
+    <string name="send_amount_label">Amount</string>
+    <string name="send_amount_hint">0</string>
+    <string name="send_naira_symbol">₦</string>
+    <string name="send_note_label">What\'s it for? </string>
+    <string name="send_note_optional">(optional)</string>
+    <string name="send_note_hint">e.g. Rent for May</string>
+    <string name="send_secure_ok">Secure connection to Sentry Bank confirmed</string>
+    <string name="send_secure_fail">Couldn\'t confirm a secure connection</string>
+    <string name="send_sending">Sending money…</string>
+    <string name="err_recipient_name">Enter the recipient\'s name</string>
+    <string name="err_account_number">Enter a 10-digit account number</string>
+    <string name="err_amount_empty">Enter an amount</string>
+    <string name="err_amount_over">That\'s more than your balance</string>
+    <string name="send_confirm_title">Confirm transfer</string>
+    <string name="send_confirm_body">Send %1$s to %2$s\nAccount %3$s</string>
+    <string name="send_confirm_note">\nFor: %1$s</string>
+    <string name="send_paused_title">Sending is paused on this phone</string>
+    <string name="send_paused_body">To keep your money safe, we pause transfers when something on the phone looks risky. Your balance is still visible.</string>
+    <string name="send_locked_title">Sending is locked on this phone</string>
+    <string name="send_locked_body">To keep your money safe, we lock transfers when something on the phone looks seriously risky.</string>
+    <string name="send_success_title">Money sent</string>
+    <string name="send_success_sub">%1$s to %2$s</string>
+    <string name="send_success_ref">Reference: %1$s</string>
+    <string name="send_success_balance">New balance: %1$s</string>
+    <string name="send_fail_title">Couldn\'t send money</string>
+    <string name="send_fail_mismatch">The server\'s ID didn\'t match Sentry Bank\'s, so nothing was sent.</string>
+    <string name="send_fail_unavailable">Couldn\'t reach Sentry Bank right now, so nothing was sent.</string>
+    <string name="send_fail_balance">Your balance changed before this payment went through.</string>
+    <string name="send_try_again">Try again</string>
+
+    <!-- 07/08/09 Safety check -->
+    <string name="safety_title">Safety check</string>
+    <string name="safety_score_label">Risk score</string>
+    <string name="safety_of_100">of 100</string>
+    <string name="safety_verdict_low">Low risk</string>
+    <string name="safety_verdict_medium">Medium risk</string>
+    <string name="safety_verdict_locked">Locked</string>
+    <string name="safety_desc_low">All features are on.</string>
+    <string name="safety_desc_medium">Sending money is paused.</string>
+    <string name="safety_desc_locked">Sign-in, balance and transfers are locked.</string>
+    <string name="safety_findings_one">1 thing to look at</string>
+    <string name="safety_findings_many">%1$d things to look at</string>
+    <string name="safety_passed_one">1 check passed</string>
+    <string name="safety_passed_many">%1$d checks passed</string>
+    <string name="safety_try_test">Try a test attack</string>
+    <string name="safety_test_hacked_title">Pretend this phone is hacked</string>
+    <string name="safety_test_hacked_sub">See everything lock</string>
+    <string name="safety_test_fake_title">Pretend a fake bank server</string>
+    <string name="safety_test_fake_sub">See the connection refused</string>
+    <string name="safety_tech_details">Technical details</string>
+    <string name="safety_banner_hacked">Pretending this phone is hacked</string>
+    <string name="safety_banner_fake">Pretending a fake bank server</string>
+    <string name="safety_test_switched_on">What the test switched on</string>
+    <string name="safety_test_real_one">Plus 1 real finding from this phone (+%1$d).</string>
+    <string name="safety_test_real_many">Plus the %1$d real findings from this phone (+%2$d).</string>
+    <string name="safety_end_test">End test and unlock</string>
+    <string name="safety_fake_checking">Checking fake bank server…</string>
+    <string name="safety_fake_blocked_title">Fake server blocked</string>
+    <string name="safety_fake_blocked_sub">The app refused to connect, so nothing was sent to the fake server.</string>
+    <string name="safety_fake_allowed_title">Warning: the fake server was NOT blocked</string>
+    <string name="safety_fake_allowed_sub">The test connection succeeded when it should have been refused.</string>
+    <string name="safety_what_happened">What happened</string>
+    <string name="safety_step1_title">A fake server answered</string>
+    <string name="safety_step1_sub">It pretended to be Sentry Bank.</string>
+    <string name="safety_step2_title">The app checked its ID</string>
+    <string name="safety_step2_sub_mismatch">Its security fingerprint didn\'t match the real bank\'s.</string>
+    <string name="safety_step2_sub_policy">This phone was already locked, so outbound connections were turned off.</string>
+    <string name="safety_step2_sub_other">The connection failed before any bank data was sent.</string>
+    <string name="safety_step2_sub_allowed">Its security fingerprint was not rejected.</string>
+    <string name="safety_step3_blocked">Connection refused</string>
+    <string name="safety_step3_blocked_sub">Your details never left the phone.</string>
+    <string name="safety_step3_allowed">Connection allowed</string>
+    <string name="safety_step3_allowed_sub">A real attack could have seen this request.</string>
+
+    <!-- 11 checks in plain words (§5) -->
+    <string name="check_emulator_prob">Not a real phone</string>
+    <string name="check_emulator_sub">Running on an emulator</string>
+    <string name="check_emulator_ok">Real phone</string>
+
+    <string name="check_root_prob">Phone is rooted</string>
+    <string name="check_root_sub">Its built-in protections are removed</string>
+    <string name="check_root_ok">Not rooted</string>
+
+    <string name="check_debugger_prob">Debugger attached</string>
+    <string name="check_debugger_sub">Someone could watch the app running</string>
+    <string name="check_debugger_ok">No debugger</string>
+
+    <string name="check_hook_prob">Hacking tool found</string>
+    <string name="check_hook_sub">A tool that can change how apps behave</string>
+    <string name="check_hook_ok">No hacking tools</string>
+
+    <string name="check_signature_prob">App has been modified</string>
+    <string name="check_signature_sub">It isn\'t the original Sentry Bank app</string>
+    <string name="check_signature_ok">Genuine app</string>
+
+    <string name="check_installer_prob">Installed from a file</string>
+    <string name="check_installer_sub">Not from the Play Store</string>
+    <string name="check_installer_ok">Installed from a trusted store</string>
+
+    <string name="check_devoptions_prob">Developer options are on</string>
+    <string name="check_devoptions_sub">Settings › System › Developer options</string>
+    <string name="check_devoptions_ok">Developer options off</string>
+
+    <string name="check_adb_prob">USB debugging is on</string>
+    <string name="check_adb_sub">Turn off when not plugged in to a computer</string>
+    <string name="check_adb_ok">USB debugging off</string>
+
+    <string name="check_proxy_prob">Traffic goes through a proxy</string>
+    <string name="check_proxy_sub">Someone could read your connection</string>
+    <string name="check_proxy_ok">No proxy</string>
+
+    <string name="check_vpn_prob">VPN is on</string>
+    <string name="check_vpn_sub">Your connection goes through another server</string>
+    <string name="check_vpn_ok">No VPN</string>
+
+    <string name="check_lock_prob">No screen lock</string>
+    <string name="check_lock_sub">Set a PIN, pattern or fingerprint</string>
+    <string name="check_lock_ok">Screen lock set</string>
+
+    <!-- 10 Account -->
+    <string name="account_title">Account</string>
+    <string name="account_section_safety">Safety</string>
+    <string name="account_this_phone">This phone</string>
+    <string name="account_checked_now">Checked just now</string>
+    <string name="account_checked_one_min">Checked 1 minute ago</string>
+    <string name="account_checked_mins">Checked %1$d minutes ago</string>
+    <string name="account_checked_hours">Checked %1$d hours ago</string>
+    <string name="account_pill_safe">Safe</string>
+    <string name="account_pill_limited">Limited</string>
+    <string name="account_pill_locked">Locked</string>
+    <string name="account_speed_test">Speed test</string>
+    <string name="account_speed_test_sub">How fast the safety checks run</string>
+    <string name="account_speed_running">Running speed test…</string>
+    <string name="account_tech_details">Technical details</string>
+    <string name="account_tech_details_sub">Trusted servers and security log</string>
+    <string name="account_section_about">About</string>
+    <string name="account_app_version">App version</string>
+    <string name="account_app_version_sub">Sentry Bank demo %1$s · PinSentry SDK 1.0</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="speed_test_results_title">Speed test results</string>
+
+    <!-- Technical details screen (technical jargon permitted only here per §5) -->
+    <string name="tech_title">Technical details</string>
+    <string name="tech_clear_sims">Clear simulated flags</string>
+    <string name="tech_pins_heading">Pinned hosts</string>
+    <string name="tech_signals_heading">Context signals (tap to toggle simulation)</string>
+    <string name="tech_events_heading">Event log</string>
+    <string name="tech_no_pins">No pins loaded</string>
+    <string name="tech_no_events">No events recorded yet</string>
 </resources>

@@ -1,109 +1,106 @@
 package com.pinsentry.demo;
 
-import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
+
 import com.google.firebase.auth.FirebaseUser;
 import com.pinsentry.sdk.PinSentry;
-import com.pinsentry.sdk.RiskLevel;
 import com.pinsentry.sdk.RiskReport;
 import com.pinsentry.sdk.SecurityPolicy;
 
-import java.util.Calendar;
 import java.util.List;
 
-public class DashboardActivity extends Activity {
-    private TextView tvGreeting;
-    private TextView tvAccount;
+public class DashboardActivity extends AppCompatActivity {
+    private static final String PREFS = "sentry_ui_prefs";
+    private static final String KEY_HIDE_BALANCE = "hide_balance";
+
+    private View testBanner;
+    private TextView tvGreetingSub;
+    private TextView tvGreetingName;
+    private TextView tvAvatarInitials;
+    private View statusCard;
     private TextView tvBalance;
-    private TextView tvBalanceNote;
-    private TextView tvGuardText;
-    private View dotGuard;
-    private TextView tvRiskScore;
-    private TextView tvPinMode;
-    private TextView tvTransferState;
-    private TextView tvActivityCount;
-    private LinearLayout llActivity;
+    private TextView tvAccount;
+    private ImageButton btnToggleBalance;
+    private View tileSendIconBox;
+    private ImageView ivTileSendIcon;
+    private TextView tvTileSendTitle;
+    private View pillSendPaused;
+    private ImageView ivPillPausedLock;
+    private TextView tvPillPausedLabel;
+    private LinearLayout llActivityCard;
+    private SharedPreferences prefs;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_dashboard);
 
-        tvGreeting = (TextView) findViewById(R.id.tvGreeting);
-        tvAccount = (TextView) findViewById(R.id.tvAccount);
-        tvBalance = (TextView) findViewById(R.id.tvBalance);
-        tvBalanceNote = (TextView) findViewById(R.id.tvBalanceNote);
-        tvGuardText = (TextView) findViewById(R.id.tvGuardText);
-        dotGuard = findViewById(R.id.dotGuard);
-        tvRiskScore = (TextView) findViewById(R.id.tvRiskScore);
-        tvPinMode = (TextView) findViewById(R.id.tvPinMode);
-        tvTransferState = (TextView) findViewById(R.id.tvTransferState);
-        tvActivityCount = (TextView) findViewById(R.id.tvActivityCount);
-        llActivity = (LinearLayout) findViewById(R.id.llActivity);
+        prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
 
-        View.OnClickListener openSend = new View.OnClickListener() {
+        testBanner = findViewById(R.id.testBanner);
+        tvGreetingSub = findViewById(R.id.tvGreetingSub);
+        tvGreetingName = findViewById(R.id.tvGreetingName);
+        tvAvatarInitials = findViewById(R.id.tvAvatarInitials);
+        statusCard = findViewById(R.id.statusCard);
+        tvBalance = findViewById(R.id.tvBalance);
+        tvAccount = findViewById(R.id.tvAccount);
+        btnToggleBalance = findViewById(R.id.btnToggleBalance);
+        tileSendIconBox = findViewById(R.id.tileSendIconBox);
+        ivTileSendIcon = findViewById(R.id.ivTileSendIcon);
+        tvTileSendTitle = findViewById(R.id.tvTileSendTitle);
+        pillSendPaused = findViewById(R.id.pillSendPaused);
+        ivPillPausedLock = findViewById(R.id.ivPillPausedLock);
+        tvPillPausedLabel = findViewById(R.id.tvPillPausedLabel);
+        llActivityCard = findViewById(R.id.llActivityCard);
+
+        findViewById(R.id.tileSend).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(DashboardActivity.this, TransferActivity.class));
             }
-        };
-        View.OnClickListener openConsole = new View.OnClickListener() {
+        });
+
+        findViewById(R.id.tileSafety).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(DashboardActivity.this, ConsoleActivity.class));
             }
-        };
-        View.OnClickListener runBench = new View.OnClickListener() {
+        });
+
+        btnToggleBalance.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Toast.makeText(DashboardActivity.this, "Running on-device benchmark...", Toast.LENGTH_SHORT).show();
-                Bench.run(DashboardActivity.this);
-            }
-        };
-
-        sv(R.id.tileSend).setOnClickListener(openSend);
-        sv(R.id.tileConsole).setOnClickListener(openConsole);
-        sv(R.id.ivAvatar).setOnClickListener(openConsole);
-        sv(R.id.btnViewAllPosture).setOnClickListener(openConsole);
-        sv(R.id.cardRiskMini).setOnClickListener(openConsole);
-        sv(R.id.cardPinSummary).setOnClickListener(openConsole);
-        sv(R.id.tileBench).setOnClickListener(runBench);
-        sv(R.id.cardBenchRow).setOnClickListener(runBench);
-
-        sv(R.id.llRescan).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                refreshAll();
-                Toast.makeText(DashboardActivity.this, "Context rescanned", Toast.LENGTH_SHORT).show();
+                boolean hidden = !prefs.getBoolean(KEY_HIDE_BALANCE, false);
+                prefs.edit().putBoolean(KEY_HIDE_BALANCE, hidden).apply();
+                render();
             }
         });
 
-        sv(R.id.btnSignOut).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                FirebaseRepo.auth().signOut();
-                DemoLedger.resetSession();
-                PinSentry.get().log("AUTH", "SIGN_OUT", "customer session closed from the dashboard");
-                startActivity(new Intent(DashboardActivity.this, LoginActivity.class));
-                finish();
-            }
-        });
-
-        DockHelper.bind(this, DockHelper.TAB_HOME, true);
+        SentryUi.bindBottomNav(this, R.id.nav_home);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        com.google.android.material.bottomnavigation.BottomNavigationView nav = findViewById(R.id.bottomNav);
+        if (nav != null && nav.getSelectedItemId() != R.id.nav_home) {
+            nav.setSelectedItemId(R.id.nav_home);
+        }
         refreshAll();
     }
 
@@ -122,159 +119,175 @@ public class DashboardActivity extends Activity {
         }
     }
 
-    private View sv(int id) {
-        return findViewById(id);
-    }
-
-    private String greeting() {
-        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        String base = hour < 12 ? "Good morning" : (hour < 17 ? "Good afternoon" : "Good evening");
-        String name = DemoLedger.fullName();
-        if (name == null || name.isEmpty()) {
-            FirebaseUser u = FirebaseRepo.currentUser();
-            if (u != null && u.getDisplayName() != null) {
-                name = u.getDisplayName();
-            }
-        }
-        if (name != null && !name.isEmpty()) {
-            String first = name.split("\\s+")[0];
-            return base + ", " + first;
-        }
-        return base;
-    }
-
     private void render() {
         PinSentry sdk = PinSentry.get();
         RiskReport report = sdk.refresh();
         SecurityPolicy policy = sdk.policy();
-        boolean transferAllowed = policy.isSensitiveOpsAllowed();
-        boolean networkAllowed = policy.isNetworkAllowed();
+        SentryUi.PhoneState state = SentryUi.stateFor(policy);
 
-        tvAccount.setText("Settlement · " + DemoLedger.customerNumber());
-        tvBalance.setText(DemoLedger.money(DemoLedger.balance()));
-        tvBalanceNote.setText(greeting() + " · " + report.getLevel().display() + " (" + report.getScore() + "/100)");
-        tvGreeting.setText("View all");
+        SentryUi.bindTestBanner(testBanner, sdk, null);
 
-        if (!networkAllowed || report.getLevel() == RiskLevel.COMPROMISED) {
-            dotGuard.setBackgroundResource(R.drawable.dot_danger);
-            tvGuardText.setText("Restricted · Blocked");
-            tvGuardText.setTextColor(getColor(R.color.danger));
-        } else if (!transferAllowed || report.getLevel() == RiskLevel.ELEVATED) {
-            dotGuard.setBackgroundResource(R.drawable.dot_warn);
-            tvGuardText.setText("Read-only · Transfers blocked");
-            tvGuardText.setTextColor(getColor(R.color.warn));
+        FirebaseUser user = FirebaseRepo.currentUser();
+        String fullName = DemoLedger.fullName();
+        if ((fullName == null || fullName.trim().isEmpty()) && user != null && user.getDisplayName() != null) {
+            fullName = user.getDisplayName();
+        }
+        String email = user != null && user.getEmail() != null ? user.getEmail() : "";
+
+        tvGreetingSub.setText(SentryUi.greetingPrefix(this));
+        tvGreetingName.setText(SentryUi.firstName(fullName, this));
+        tvAvatarInitials.setText(SentryUi.initials(fullName, email));
+
+        SentryUi.bindStatusCard(
+                statusCard,
+                report,
+                policy,
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        refreshAll();
+                        Toast.makeText(DashboardActivity.this, R.string.home_rescan_done, Toast.LENGTH_SHORT).show();
+                    }
+                },
+                new Runnable() {
+                    @Override
+                    public void run() {
+                        startActivity(new Intent(DashboardActivity.this, ConsoleActivity.class));
+                    }
+                }
+        );
+
+        boolean hidden = prefs.getBoolean(KEY_HIDE_BALANCE, false);
+        if (state == SentryUi.PhoneState.LOCKED) {
+            tvBalance.setText(R.string.home_balance_locked);
+            tvBalance.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            btnToggleBalance.setVisibility(View.INVISIBLE);
+            btnToggleBalance.setEnabled(false);
         } else {
-            dotGuard.setBackgroundResource(R.drawable.dot_mint);
-            tvGuardText.setText("Synchronized · " + report.getLevel().display());
-            tvGuardText.setTextColor(getColor(R.color.heroText));
+            tvBalance.setTextSize(TypedValue.COMPLEX_UNIT_SP, 32);
+            btnToggleBalance.setVisibility(View.VISIBLE);
+            btnToggleBalance.setEnabled(true);
+            if (hidden) {
+                tvBalance.setText(R.string.home_balance_masked);
+                btnToggleBalance.setImageResource(R.drawable.ic_sb_eye_off);
+                btnToggleBalance.setContentDescription(getString(R.string.action_show_balance));
+            } else {
+                tvBalance.setText(SentryUi.formatNaira(DemoLedger.balance()));
+                btnToggleBalance.setImageResource(R.drawable.ic_sb_eye);
+                btnToggleBalance.setContentDescription(getString(R.string.action_hide_balance));
+            }
+        }
+        tvAccount.setText(getString(R.string.home_account_format, DemoLedger.customerNumber()));
+
+        if (state == SentryUi.PhoneState.SAFE) {
+            tileSendIconBox.setBackgroundResource(R.drawable.bg_icon_tile_blue);
+            ivTileSendIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.link)));
+            tvTileSendTitle.setTextColor(ContextCompat.getColor(this, R.color.ink));
+            pillSendPaused.setVisibility(View.GONE);
+        } else {
+            boolean locked = state == SentryUi.PhoneState.LOCKED;
+            tileSendIconBox.setBackgroundResource(R.drawable.bg_icon_tile_neutral);
+            ivTileSendIcon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.placeholder)));
+            tvTileSendTitle.setTextColor(ContextCompat.getColor(this, R.color.muted));
+            pillSendPaused.setVisibility(View.VISIBLE);
+            pillSendPaused.setBackgroundResource(locked ? R.drawable.bg_pill_danger : R.drawable.bg_pill_warn);
+            int pillColor = ContextCompat.getColor(this, locked ? R.color.danger : R.color.warn_points);
+            ivPillPausedLock.setImageTintList(ColorStateList.valueOf(pillColor));
+            tvPillPausedLabel.setTextColor(pillColor);
+            tvPillPausedLabel.setText(locked ? R.string.account_pill_locked : R.string.home_paused_pill);
         }
 
-        tvRiskScore.setText(report.getScore() + "/100");
-        tvPinMode.setText(policy.getPinningMode().display());
-        tvTransferState.setText(transferAllowed ? "Permitted" : "Blocked");
-        tvTransferState.setTextColor(getColor(transferAllowed ? R.color.accentDim : R.color.danger));
-
-        renderActivity();
+        renderActivity(state == SentryUi.PhoneState.SAFE);
     }
 
-    private void renderActivity() {
-        llActivity.removeAllViews();
+    private void renderActivity(boolean showEmptySub) {
+        llActivityCard.removeAllViews();
         List<DemoLedger.Txn> txns = DemoLedger.recent();
-        tvActivityCount.setText(txns.isEmpty() ? "Empty" : txns.size() + " this session");
 
         if (txns.isEmpty()) {
-            LinearLayout card = new LinearLayout(this);
-            card.setBackgroundResource(R.drawable.card_bg);
-            card.setOrientation(LinearLayout.HORIZONTAL);
-            card.setGravity(Gravity.CENTER_VERTICAL);
-            card.setPadding(dp(14), dp(14), dp(16), dp(14));
+            LinearLayout empty = new LinearLayout(this);
+            empty.setOrientation(LinearLayout.VERTICAL);
+            empty.setGravity(Gravity.CENTER_HORIZONTAL);
+            int pad = SentryUi.dp(this, 20);
+            empty.setPadding(pad, pad, pad, pad);
 
-            FrameLayout badge = new FrameLayout(this);
-            badge.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
-            badge.setBackgroundResource(R.drawable.badge_circle_blue);
+            TextView title = new TextView(this);
+            title.setText(R.string.home_empty_title);
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            title.setTextColor(ContextCompat.getColor(this, R.color.ink));
+            title.setTypeface(ResourcesCompat.getFont(this, R.font.inter_semibold));
+            title.setGravity(Gravity.CENTER);
+            empty.addView(title);
 
-            ImageView icon = new ImageView(this);
-            FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER);
-            icon.setLayoutParams(iconLp);
-            icon.setImageResource(R.drawable.ic_send);
-            icon.setColorFilter(getColor(R.color.badgeBlueTint));
-            badge.addView(icon);
+            if (showEmptySub) {
+                TextView sub = new TextView(this);
+                sub.setText(R.string.home_empty_sub);
+                sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+                sub.setTextColor(ContextCompat.getColor(this, R.color.muted));
+                sub.setTypeface(ResourcesCompat.getFont(this, R.font.inter_regular));
+                sub.setGravity(Gravity.CENTER);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                lp.topMargin = SentryUi.dp(this, 4);
+                sub.setLayoutParams(lp);
+                empty.addView(sub);
+            }
 
-            TextView empty = new TextView(this);
-            LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            textLp.leftMargin = dp(12);
-            empty.setLayoutParams(textLp);
-            empty.setText("No transfers yet. Authorising a transfer writes the first entry here.");
-            empty.setTextColor(getColor(R.color.muted));
-            empty.setTextSize(12.5f);
-            empty.setLineSpacing(dp(2), 1f);
-
-            card.addView(badge);
-            card.addView(empty);
-            llActivity.addView(card);
+            llActivityCard.addView(empty);
             return;
         }
 
+        int rowPadH = SentryUi.dp(this, 16);
+        int rowPadV = SentryUi.dp(this, 14);
         for (int i = 0; i < txns.size(); i++) {
-            DemoLedger.Txn txn = txns.get(i);
-            LinearLayout card = new LinearLayout(this);
-            LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             if (i > 0) {
-                cardLp.topMargin = dp(10);
+                View divider = new View(this);
+                LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, SentryUi.dp(this, 1));
+                divider.setLayoutParams(divLp);
+                divider.setBackgroundColor(ContextCompat.getColor(this, R.color.divider));
+                llActivityCard.addView(divider);
             }
-            card.setLayoutParams(cardLp);
-            card.setBackgroundResource(R.drawable.card_bg);
-            card.setOrientation(LinearLayout.HORIZONTAL);
-            card.setGravity(Gravity.CENTER_VERTICAL);
-            card.setPadding(dp(14), dp(14), dp(16), dp(14));
-
-            FrameLayout badge = new FrameLayout(this);
-            badge.setLayoutParams(new LinearLayout.LayoutParams(dp(40), dp(40)));
-            badge.setBackgroundResource(txn.outgoing ? R.drawable.badge_circle_amber : R.drawable.badge_circle_mint);
-
-            ImageView icon = new ImageView(this);
-            FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER);
-            icon.setLayoutParams(iconLp);
-            icon.setImageResource(txn.outgoing ? R.drawable.ic_send : R.drawable.ic_receive);
-            icon.setColorFilter(getColor(txn.outgoing ? R.color.warn : R.color.accentDim));
-            badge.addView(icon);
+            DemoLedger.Txn txn = txns.get(i);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(rowPadH, rowPadV, rowPadH, rowPadV);
 
             LinearLayout left = new LinearLayout(this);
             left.setOrientation(LinearLayout.VERTICAL);
-            LinearLayout.LayoutParams leftParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            leftParams.leftMargin = dp(12);
-            left.setLayoutParams(leftParams);
+            LinearLayout.LayoutParams leftLp = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            leftLp.setMarginEnd(SentryUi.dp(this, 12));
+            left.setLayoutParams(leftLp);
 
-            TextView title = new TextView(this);
-            title.setText(txn.to);
-            title.setTextColor(getColor(R.color.text));
-            title.setTextSize(14);
-            title.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+            TextView name = new TextView(this);
+            name.setText(txn.to);
+            name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            name.setTextColor(ContextCompat.getColor(this, R.color.ink));
+            name.setTypeface(ResourcesCompat.getFont(this, R.font.inter_semibold));
+            left.addView(name);
 
-            TextView meta = new TextView(this);
-            meta.setText(DemoLedger.stamp(txn.at) + " · Pinned TLS");
-            meta.setTextColor(getColor(R.color.label));
-            meta.setTextSize(12);
-            meta.setPadding(0, dp(2), 0, 0);
-
-            left.addView(title);
-            left.addView(meta);
+            TextView date = new TextView(this);
+            date.setText(DemoLedger.stamp(txn.at));
+            date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            date.setTextColor(ContextCompat.getColor(this, R.color.muted));
+            date.setTypeface(ResourcesCompat.getFont(this, R.font.inter_regular));
+            LinearLayout.LayoutParams dateLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            dateLp.topMargin = SentryUi.dp(this, 2);
+            date.setLayoutParams(dateLp);
+            left.addView(date);
 
             TextView amount = new TextView(this);
-            amount.setText((txn.outgoing ? "-" : "+") + DemoLedger.money(txn.amountKobo));
-            amount.setTextColor(getColor(R.color.text));
-            amount.setTextSize(14);
-            amount.setTypeface(android.graphics.Typeface.create("sans-serif-medium", 0));
+            amount.setText((txn.outgoing ? "-" : "+") + SentryUi.formatNaira(txn.amountKobo));
+            amount.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            amount.setTextColor(ContextCompat.getColor(this, txn.outgoing ? R.color.ink : R.color.safe));
+            amount.setTypeface(ResourcesCompat.getFont(this, R.font.inter_semibold));
 
-            card.addView(badge);
-            card.addView(left);
-            card.addView(amount);
-            llActivity.addView(card);
+            row.addView(left);
+            row.addView(amount);
+            llActivityCard.addView(row);
         }
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }

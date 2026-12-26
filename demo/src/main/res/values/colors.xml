@@ -1,41 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light canvas (lower half & window background) -->
-    <color name="bg">#FFFFFF</color>
-    <color name="surface">#F4F4F6</color>
-    <color name="surfaceAlt">#EAEAEF</color>
-    <color name="fieldBg">#F4F4F6</color>
-    <color name="stroke">#E5E5EA</color>
+    <!-- Surfaces & borders -->
+    <color name="bg">#F5F6F8</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="border">#E4E7EC</color>
+    <color name="border_input">#D0D5DD</color>
+    <color name="divider">#F2F4F7</color>
+    <color name="ring_track">#EAECF0</color>
 
-    <!-- Obsidian hero (top curved container & floating dock) -->
-    <color name="heroTop">#1C1C1F</color>
-    <color name="heroMid">#111113</color>
-    <color name="heroBottom">#09090B</color>
-    <color name="heroPill">#1B1B1E</color>
-    <color name="heroPillStroke">#323236</color>
-    <color name="dockBg">#18181A</color>
-    <color name="heroText">#FFFFFF</color>
-    <color name="heroMuted">#9E9EA6</color>
+    <!-- Text -->
+    <color name="ink">#101828</color>
+    <color name="ink_2">#344054</color>
+    <color name="muted">#475467</color>
+    <color name="placeholder">#667085</color>
 
-    <!-- Typography on light canvas -->
-    <color name="text">#111113</color>
-    <color name="muted">#6E6E73</color>
-    <color name="label">#8E8E93</color>
+    <!-- Brand & links -->
+    <color name="brand">#0B1F4D</color>
+    <color name="brand_soft">#DCE3F5</color>
+    <color name="link">#1D3FA8</color>
+    <color name="link_soft">#E8EDFB</color>
+    <color name="on_brand_muted">#C7D2EE</color>
+    <color name="on_brand">#FFFFFF</color>
 
-    <!-- Accents & semantic states -->
-    <color name="accent">#22C55E</color>
-    <color name="accentDark">#111113</color>
-    <color name="accentDim">#16A34A</color>
-    <color name="danger">#EF4444</color>
-    <color name="warn">#F59E0B</color>
-    <color name="ok">#22C55E</color>
-    <color name="mintSoft">#E8F8EE</color>
-    <color name="dangerSoft">#FEE2E2</color>
-    <color name="warnSoft">#FEF3C7</color>
-    <color name="onAccent">#FFFFFF</color>
+    <!-- Safe -->
+    <color name="safe">#067647</color>
+    <color name="safe_bg">#ECFDF3</color>
+    <color name="safe_border">#ABEFC6</color>
+    <color name="safe_text">#054F31</color>
 
-    <!-- Badge accents -->
-    <color name="badgeBlue">#EEF2FF</color>
-    <color name="badgeBlueTint">#4F46E5</color>
-    <color name="badgeAmber">#FEF3C7</color>
+    <!-- Warning / Limited -->
+    <color name="warn">#B54708</color>
+    <color name="warn_bg">#FFFAEB</color>
+    <color name="warn_border">#FEDF89</color>
+    <color name="warn_text">#7A2E0E</color>
+    <color name="warn_points">#93370D</color>
+    <color name="warn_button_border">#F7B27A</color>
+
+    <!-- Danger / Locked -->
+    <color name="danger">#B42318</color>
+    <color name="danger_bg">#FEF3F2</color>
+    <color name="danger_border">#FDA29B</color>
+
+    <!-- Test banner -->
+    <color name="test_banner">#101828</color>
+
+    <!-- Ripple tints -->
+    <color name="ripple_light">#14101828</color>
+    <color name="ripple_dark">#29FFFFFF</color>
 </resources>

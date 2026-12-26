@@ -35,7 +35,15 @@ public final class Bench {
     private Bench() {
     }
 
+    public interface Listener {
+        void onFinished(String output);
+    }
+
     public static void run(final Context context) {
+        run(context, null);
+    }
+
+    public static void run(final Context context, final Listener listener) {
         final Context app = context.getApplicationContext();
         Thread t = new Thread(new Runnable() {
             @Override
@@ -46,17 +54,21 @@ public final class Bench {
                 } catch (Throwable error) {
                     out.append("FAILED ").append(error);
                 }
+                final String result = out.toString();
                 try {
                     File dir = app.getExternalFilesDir(null);
                     File file = new File(dir, "pinsentry_bench.txt");
                     Writer writer = new OutputStreamWriter(new FileOutputStream(file), "UTF-8");
-                    writer.write(out.toString());
+                    writer.write(result);
                     writer.close();
                     Log.i(TAG, "written " + file.getAbsolutePath());
                 } catch (Throwable ignored) {
                 }
-                for (String line : out.toString().split("\n")) {
+                for (String line : result.split("\n")) {
                     Log.i(TAG, line);
+                }
+                if (listener != null) {
+                    listener.onFinished(result);
                 }
             }
         }, "pinsentry-bench");

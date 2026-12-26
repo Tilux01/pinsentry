@@ -1,499 +1,287 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg">
+    android:background="@color/bg"
+    android:orientation="vertical">
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:clipToPadding="false"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:fillViewport="true"
-        android:paddingBottom="96dp"
-        android:scrollbars="none">
+        android:overScrollMode="ifContentScrolls">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_pad_signed_in"
+            android:paddingTop="@dimen/screen_top_signed_in"
+            android:paddingEnd="@dimen/screen_pad_signed_in"
+            android:paddingBottom="@dimen/screen_bottom_pad">
 
-            <!-- Obsidian Rounded-Bottom Hero Container -->
+            <include
+                layout="@layout/include_test_banner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Greeting header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/hero_panel_bg"
-                android:gravity="center_horizontal"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvGreetingSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_regular"
+                        android:text="@string/greeting_morning"
+                        android:textColor="@color/muted"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvGreetingName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/inter_bold"
+                        android:text="@string/greeting_default_name"
+                        android:textColor="@color/ink"
+                        android:textSize="20sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvAvatarInitials"
+                    android:layout_width="@dimen/avatar_home_size"
+                    android:layout_height="@dimen/avatar_home_size"
+                    android:layout_marginStart="12dp"
+                    android:background="@drawable/bg_avatar_circle"
+                    android:fontFamily="@font/inter_bold"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:textColor="@color/brand"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <!-- Status card -->
+            <include
+                layout="@layout/include_status_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp" />
+
+            <!-- Balance card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_balance_card"
                 android:orientation="vertical"
                 android:paddingStart="20dp"
                 android:paddingTop="18dp"
-                android:paddingEnd="20dp"
-                android:paddingBottom="26dp">
+                android:paddingEnd="12dp"
+                android:paddingBottom="22dp">
 
-                <!-- Top Bar: Avatar left, Bell/SignOut right -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <ImageView
-                        android:id="@+id/ivAvatar"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:clickable="true"
-                        android:contentDescription="Security Console"
-                        android:focusable="true"
-                        android:src="@drawable/ic_avatar_badge" />
-
-                    <View
+                    <TextView
                         android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1" />
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_regular"
+                        android:text="@string/home_available_balance"
+                        android:textColor="@color/on_brand_muted"
+                        android:textSize="14sp" />
 
                     <ImageButton
-                        android:id="@+id/btnSignOut"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/hero_circle_btn"
-                        android:contentDescription="Sign out"
-                        android:padding="10dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_logout"
-                        android:tint="@color/heroText" />
+                        android:id="@+id/btnToggleBalance"
+                        android:layout_width="@dimen/touch_min"
+                        android:layout_height="@dimen/touch_min"
+                        android:background="@drawable/bg_row_ripple"
+                        android:contentDescription="@string/action_hide_balance"
+                        android:padding="14dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_sb_eye"
+                        android:tint="@color/on_brand_muted" />
                 </LinearLayout>
 
-                <!-- Centered Account Selector -->
-                <LinearLayout
-                    android:id="@+id/llAccountChip"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvAccount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Settlement 1"
-                        android:textColor="@color/heroMuted"
-                        android:textSize="13sp" />
-
-                    <ImageView
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
-                        android:layout_marginStart="4dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_chevron_down"
-                        android:tint="@color/heroMuted" />
-                </LinearLayout>
-
-                <!-- Hero Balance Numeral -->
                 <TextView
                     android:id="@+id/tvBalance"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="-0.03"
-                    android:text="NGN 1,482,600.00"
-                    android:textColor="@color/heroText"
-                    android:textSize="34sp" />
-
-                <!-- Sub-metric line + refresh icon -->
-                <LinearLayout
-                    android:id="@+id/llRescan"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="4dp">
-
-                    <TextView
-                        android:id="@+id/tvBalanceNote"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Good day · Risk 0/100"
-                        android:textColor="@color/heroMuted"
-                        android:textSize="13sp" />
-
-                    <ImageView
-                        android:layout_width="13dp"
-                        android:layout_height="13dp"
-                        android:layout_marginStart="6dp"
-                        android:contentDescription="Rescan"
-                        android:src="@drawable/ic_refresh"
-                        android:tint="@color/heroMuted" />
-                </LinearLayout>
-
-                <!-- 3-Action Row: Pill + Circle (+) + Pill -->
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:id="@+id/tileConsole"
-                        android:layout_width="108dp"
-                        android:layout_height="42dp"
-                        android:background="@drawable/hero_pill_btn"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:paddingStart="14dp"
-                        android:paddingEnd="14dp">
-
-                        <ImageView
-                            android:layout_width="15dp"
-                            android:layout_height="15dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_receive"
-                            android:tint="@color/heroText" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="Console"
-                            android:textColor="@color/heroText"
-                            android:textSize="13sp" />
-                    </LinearLayout>
-
-                    <ImageButton
-                        android:id="@+id/tileBench"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="12dp"
-                        android:layout_marginEnd="12dp"
-                        android:background="@drawable/hero_circle_btn"
-                        android:contentDescription="Run Benchmark"
-                        android:padding="12dp"
-                        android:scaleType="centerInside"
-                        android:src="@drawable/ic_plus"
-                        android:tint="@color/heroText" />
-
-                    <LinearLayout
-                        android:id="@+id/tileSend"
-                        android:layout_width="108dp"
-                        android:layout_height="42dp"
-                        android:background="@drawable/hero_pill_btn"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:paddingStart="14dp"
-                        android:paddingEnd="14dp">
-
-                        <ImageView
-                            android:layout_width="15dp"
-                            android:layout_height="15dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_send"
-                            android:tint="@color/heroText" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="Send"
-                            android:textColor="@color/heroText"
-                            android:textSize="13sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- Centered Status Pill -->
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="30dp"
-                    android:layout_marginTop="24dp"
-                    android:background="@drawable/hero_status_pill"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="14dp">
-
-                    <View
-                        android:id="@+id/dotGuard"
-                        android:layout_width="6dp"
-                        android:layout_height="6dp"
-                        android:background="@drawable/dot_mint" />
-
-                    <TextView
-                        android:id="@+id/tvGuardText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="7dp"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Synchronized"
-                        android:textColor="@color/heroText"
-                        android:textSize="11sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- White Lower Canvas -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="20dp"
-                android:paddingTop="22dp"
-                android:paddingEnd="20dp"
-                android:paddingBottom="16dp">
-
-                <!-- Portfolio / Security Posture Header -->
-                <LinearLayout
+                    style="@style/Text.Money"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:layout_marginTop="2dp"
+                    android:layout_marginEnd="8dp"
+                    android:text="₦1,482,600.00" />
 
-                    <TextView
-                        style="@style/SectionTitle"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Security posture" />
-
-                    <LinearLayout
-                        android:id="@+id/btnViewAllPosture"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="4dp">
-
-                        <TextView
-                            android:id="@+id/tvGreeting"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="View all"
-                            android:textColor="@color/muted"
-                            android:textSize="13sp" />
-
-                        <ImageView
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
-                            android:layout_marginStart="3dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_chevron_down"
-                            android:tint="@color/muted" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- Template-inspired Featured Row: Dark mini telemetry card + Light Pinning Card -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:id="@+id/cardRiskMini"
-                        android:layout_width="112dp"
-                        android:layout_height="94dp"
-                        android:background="@drawable/hero_mini_card"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="bottom"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="30dp"
-                            android:contentDescription="@null"
-                            android:scaleType="fitXY"
-                            android:src="@drawable/ic_sparkline" />
-
-                        <TextView
-                            android:id="@+id/tvRiskScore"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="0/100"
-                            android:textColor="@color/heroText"
-                            android:textSize="15sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Risk index"
-                            android:textColor="@color/heroMuted"
-                            android:textSize="11sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/cardPinSummary"
-                        android:layout_width="0dp"
-                        android:layout_height="94dp"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/card_bg"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingStart="14dp"
-                        android:paddingEnd="16dp">
-
-                        <FrameLayout
-                            android:layout_width="40dp"
-                            android:layout_height="40dp"
-                            android:background="@drawable/badge_circle_amber">
-
-                            <ImageView
-                                android:layout_width="20dp"
-                                android:layout_height="20dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_lock"
-                                android:tint="@color/warn" />
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="TLS Pinning"
-                                android:textColor="@color/text"
-                                android:textSize="14sp" />
-
-                            <TextView
-                                android:id="@+id/tvPinMode"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="Report only"
-                                android:textColor="@color/label"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/tvTransferState"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="Permitted"
-                            android:textColor="@color/accentDim"
-                            android:textSize="13sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- Quick Access Card: Benchmark -->
-                <LinearLayout
-                    android:id="@+id/cardBenchRow"
+                <TextView
+                    android:id="@+id/tvAccount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/card_bg"
+                    android:layout_marginEnd="8dp"
+                    android:fontFamily="@font/inter_regular"
+                    android:textColor="@color/on_brand_muted"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- 2-column action tiles -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/tileSend"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_ripple"
                     android:clickable="true"
                     android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="14dp"
-                    android:paddingTop="14dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="14dp">
+                    android:minHeight="104dp"
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
                     <FrameLayout
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/badge_circle_mint">
+                        android:id="@+id/tileSendIconBox"
+                        android:layout_width="@dimen/tile_icon_box_size"
+                        android:layout_height="@dimen/tile_icon_box_size"
+                        android:background="@drawable/bg_icon_tile_blue"
+                        android:importantForAccessibility="no">
+
+                        <ImageView
+                            android:id="@+id/ivTileSendIcon"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_sb_send"
+                            android:tint="@color/link" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/tvTileSendTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:text="@string/home_action_send"
+                        android:textColor="@color/ink"
+                        android:textSize="15sp" />
+
+                    <LinearLayout
+                        android:id="@+id/pillSendPaused"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_pill_warn"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="8dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="8dp"
+                        android:paddingBottom="3dp"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:id="@+id/ivPillPausedLock"
+                            android:layout_width="12dp"
+                            android:layout_height="12dp"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_sb_lock"
+                            android:tint="@color/warn_points" />
+
+                        <TextView
+                            android:id="@+id/tvPillPausedLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:fontFamily="@font/inter_semibold"
+                            android:text="@string/home_paused_pill"
+                            android:textColor="@color/warn_points"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="12dp"
+                    android:layout_height="1dp" />
+
+                <LinearLayout
+                    android:id="@+id/tileSafety"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card_ripple"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:minHeight="104dp"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="@dimen/tile_icon_box_size"
+                        android:layout_height="@dimen/tile_icon_box_size"
+                        android:background="@drawable/bg_icon_tile_blue"
+                        android:importantForAccessibility="no">
 
                         <ImageView
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:layout_gravity="center"
                             android:contentDescription="@null"
-                            android:src="@drawable/ic_refresh"
-                            android:tint="@color/accentDim" />
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_sb_shield"
+                            android:tint="@color/link" />
                     </FrameLayout>
 
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="On-device benchmark"
-                            android:textColor="@color/text"
-                            android:textSize="14sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="Run overhead &amp; escalation suite"
-                            android:textColor="@color/label"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Run"
-                        android:textColor="@color/text"
-                        android:textSize="13sp" />
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:text="@string/home_action_safety"
+                        android:textColor="@color/ink"
+                        android:textSize="15sp" />
                 </LinearLayout>
-
-                <!-- Recent Activity Header -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="22dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        style="@style/SectionTitle"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Recent activity" />
-
-                    <TextView
-                        android:id="@+id/tvActivityCount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Empty"
-                        android:textColor="@color/muted"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/llActivity"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:orientation="vertical" />
             </LinearLayout>
+
+            <!-- Recent activity -->
+            <TextView
+                style="@style/Text.SectionHome"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/home_recent_activity" />
+
+            <LinearLayout
+                android:id="@+id/llActivityCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
 
-    <include layout="@layout/include_bottom_dock" />
-</FrameLayout>
+    <include layout="@layout/include_bottom_nav" />
+</LinearLayout>
